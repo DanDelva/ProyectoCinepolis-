@@ -85,7 +85,7 @@ export function Header() {
   useEffect(() => setMenu(false), [loc.pathname, setMenu]);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line/70 bg-ink-950/90 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-line/70 bg-ink-950/90 pt-[var(--sat)] backdrop-blur-md">
       <div className="container-page flex h-16 items-center gap-2 lg:gap-4">
         <IconButton icon="menu" label="Abrir menú" className="-ml-2 lg:hidden" onClick={() => setMenu(true)} />
         <Link to="/" aria-label="Cinépolis, ir al inicio" className="mr-1 shrink-0 rounded-lg"><Logo /></Link>

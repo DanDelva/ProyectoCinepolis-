@@ -129,7 +129,7 @@ export function Catalog({ heading = 'Cartelera', initialTab = 'now' }: { heading
         <label className="relative min-w-0 flex-1 basis-56">
           <span className="sr-only">Buscar en la cartelera</span>
           <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle" />
-          <input type="search" value={f.q} onChange={(e) => setF((p) => ({ ...p, q: e.target.value }))} placeholder="Buscar por nombre, género o actor" className="field h-11 py-0 pl-11" />
+          <input type="search" value={f.q} onChange={(e) => setF((p) => ({ ...p, q: e.target.value }))} placeholder="Buscar película o actor" className="field h-11 py-0 pl-11" />
         </label>
         <Button variant="secondary" icon="filter" onClick={() => setFiltersOpen(true)} aria-label={`Filtros${nActive ? `, ${nActive} activos` : ''}`}>
           Filtros {nActive > 0 && <Badge tone="brand">{nActive}</Badge>}

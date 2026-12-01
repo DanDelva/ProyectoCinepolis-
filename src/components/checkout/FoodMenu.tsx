@@ -58,7 +58,7 @@ export function FoodMenu() {
   const groups = cat === 'todo' ? FOOD_CATEGORIES.map((c) => ({ c, items: list.filter((f) => f.category === c.id) })) : [{ c: FOOD_CATEGORIES.find((x) => x.id === cat)!, items: list }];
   return (
     <div ref={top}>
-      <div className="scrollbar-none sticky top-[8.5rem] z-20 -mx-4 flex gap-2 overflow-x-auto bg-ink-950/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0" role="tablist" aria-label="Categorías de alimentos">
+      <div className="scrollbar-none sticky top-[calc(var(--header-h)+4.5rem)] z-20 -mx-4 flex gap-2 overflow-x-auto bg-ink-950/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0" role="tablist" aria-label="Categorías de alimentos">
         {[{ id: 'todo' as const, label: 'Todo', emoji: '✨' }, ...FOOD_CATEGORIES].map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)}
             className={cn('shrink-0 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors', cat === c.id ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong text-muted hover:text-white')}>

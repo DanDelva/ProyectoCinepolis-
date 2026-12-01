@@ -33,7 +33,7 @@ export function Hero({ movies }: { movies: Movie[] }) {
     <section
       aria-roledescription="carrusel"
       aria-label="Películas destacadas"
-      className="relative isolate overflow-hidden border-b border-line"
+      className="relative isolate overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}

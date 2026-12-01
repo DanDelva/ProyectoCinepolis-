@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 export function Toaster() {
   const { toasts, dismiss } = useToasts();
   return (
-    <div aria-live="polite" aria-atomic="false" className="no-print pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3 sm:top-20 sm:right-5 sm:left-auto sm:items-end">
+    <div aria-live="polite" aria-atomic="false" className="no-print pointer-events-none fixed inset-x-0 top-[calc(0.75rem+var(--sat))] z-[100] flex flex-col items-center gap-2 px-3 sm:top-20 sm:right-5 sm:left-auto sm:items-end">
       {toasts.map((t) => (
         <div
           key={t.id}

@@ -46,7 +46,7 @@ export function Dialog({
       onCancel={(e) => { e.preventDefault(); if (dismissible) onClose(); }}
       onClick={(e) => { if (dismissible && e.target === ref.current) onClose(); }}
       className={cn(
-        'm-0 mt-auto w-full max-w-none max-h-[92dvh] overflow-hidden rounded-t-3xl border border-line bg-ink-900 p-0 shadow-[var(--shadow-pop)] backdrop:animate-fade-in',
+        'm-0 mt-auto w-full max-w-none max-h-[calc(100dvh-var(--sat)-1rem)] overflow-hidden rounded-t-3xl border border-line bg-ink-900 p-0 shadow-[var(--shadow-pop)] backdrop:animate-fade-in',
         'sm:m-auto sm:max-h-[86dvh] sm:rounded-3xl',
         size === 'sm' && 'sm:max-w-md',
         size === 'md' && 'sm:max-w-lg',
@@ -55,7 +55,7 @@ export function Dialog({
       )}
     >
       {open && (
-        <div className="flex max-h-[92dvh] flex-col sm:max-h-[86dvh]">
+        <div className="flex max-h-[calc(100dvh-var(--sat)-1rem)] flex-col sm:max-h-[86dvh]">
           {(title || dismissible) && (
             <div className="flex items-start gap-3 px-5 pt-5 pb-3 sm:px-6">
               <div className="min-w-0 flex-1">

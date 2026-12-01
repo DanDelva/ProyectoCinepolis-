@@ -145,7 +145,7 @@ function Inner() {
 
   return (
     <div className="pb-40 lg:pb-12">
-      <div className="sticky top-16 z-30 border-b border-line bg-ink-950/95 backdrop-blur">
+      <div className="sticky top-[var(--header-h)] z-30 border-b border-line bg-ink-950/95 backdrop-blur">
         <div className="container-page flex items-center gap-3 py-3">
           <IconButton icon="arrow-left" label={ci > 0 ? `Regresar a ${STEPS[ci - 1].label}` : 'Regresar'} onClick={back} className="-ml-2" />
           <div className="min-w-0 flex-1"><Progress current={step} reachable={reachable} /></div>
@@ -164,7 +164,7 @@ function Inner() {
           ) : <Outlet />}
         </div>
         <aside className="hidden lg:block" aria-label="Resumen de tu compra">
-          <div className="surface sticky top-36 max-h-[calc(100dvh-10rem)] overflow-y-auto p-5">
+          <div className="surface sticky top-[calc(var(--header-h)+5rem)] max-h-[calc(100dvh-10rem-var(--sat))] overflow-y-auto p-5">
             <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><Icon name="cart" size={18} className="text-brand-300" /> Tu compra</h2>
             <CartSummary step={step} />
             <div className="mt-5"><PrimaryAction /></div>
