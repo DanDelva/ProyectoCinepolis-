@@ -1,0 +1,1 @@
+import{u as n,j as a,C as t,a as o}from"./index-GZMgBAr5.js";function i(){const[e]=n(),s=e.get("tipo")||"now";return a.jsxs("div",{className:"container-page py-8",children:[a.jsx(t,{className:"mb-8"}),a.jsx(o,{heading:"Cartelera",initialTab:["now","soon","special"].includes(s)?s:"now"})]})}export{i as default};
