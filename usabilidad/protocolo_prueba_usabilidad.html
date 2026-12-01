@@ -1,0 +1,71 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocolo de prueba de usabilidad</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;color:#172b40;max-width:900px;margin:0 auto;padding:24px;background:#fff}
+h1{font-size:26px;margin:0} h2{font-size:19px;border-bottom:2px solid #17354d;padding-bottom:4px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:13.5px} th,td{border:1px solid #cdd8e1;padding:7px;text-align:left;vertical-align:top} th{background:#e8eff5}
+.note{background:#fff7e0;border-left:4px solid #d49a2a;padding:10px 12px;margin:12px 0} .quote{background:#eef4f8;padding:12px 14px;border-radius:8px;font-style:italic}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px} .card{border:2px dashed #7d8b97;border-radius:10px;padding:14px;break-inside:avoid}
+.card .k{font-weight:800;color:#175c85;margin:0} .card .s{color:#3b5368} .card .data{font-size:12.5px;color:#3b5368;border-top:1px solid #dce3e9;padding-top:6px}
+ul.check{list-style:none;padding-left:0} ul.check li:before{content:'☐  '}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+@media print{body{padding:0;font-size:11pt} .pb{break-before:page} @page{size:letter;margin:15mm}}
+</style>
+<h1>Protocolo de prueba de usabilidad</h1>
+<p><b>Cinépolis México — Rediseño UX/UI (prototipo funcional, PWA)</b><br>Sitio: https://dandelva.github.io/ProyectoCinepolis-/ · rama gh-pages (versión publicada el 1 de diciembre de 2026)</p>
+<p>Equipo: Daniel del Valle Andrade · Mario Imanol Jiménez Bibiano · Eduardo Isa Sastre Flores</p>
+
+<h2>1. Objetivo</h2><p>Comprobar si personas que no participaron en el diseño pueden comprar boletos, elegir asientos juntos, calcular el costo total con cargo por servicio, aplicar un código promocional y consultar su boleto sin ayuda. Se investiga en particular si se resolvieron los hallazgos del análisis previo: el cargo por servicio oculto (H-01), la ventana de boletos confusa (H-02) y las funciones ya iniciadas (Obs. 1).</p>
+<h2>2. Perfil de participantes</h2>
+<p>Cinco personas (U01–U05) de 18 años o más que no participaron en el diseño ni conocen las soluciones, que van al cine de forma ocasional o frecuente y usan internet desde el celular o la computadora. Conviene mezclar: al menos una persona que casi no compra en línea y al menos una que use principalmente el celular. Registra en el HTML el perfil sin datos personales (p. ej. «22 años, compra en línea cada mes, celular»).</p>
+
+<h2>3. Roles</h2>
+<table><tr><th>Rol</th><th>Responsabilidad</th><th>Integrante</th></tr>
+<tr><td>Moderador</td><td>Lee el guion y las tareas; se mantiene neutral; no enseña la ruta.</td><td></td></tr>
+<tr><td>Observador</td><td>Anota acciones, errores, dudas y frases textuales.</td><td></td></tr>
+<tr><td>Registrador</td><td>Cronometra y captura los datos en el HTML del laboratorio.</td><td></td></tr>
+<tr><td>Analista</td><td>Consolida resultados y redacta conclusiones.</td><td></td></tr></table>
+
+<h2>4. Preparación del entorno</h2>
+<ol>
+<li>Abrir <b>https://dandelva.github.io/ProyectoCinepolis-/</b> en el dispositivo de prueba (de preferencia el mismo para todos).</li>
+<li><b>Antes de cada participante</b>: «Pruebas» (franja superior) → <i>Borrar datos guardados de la demostración</i>. Así todos inician sin cine, sin carrito y sin compras.</li>
+<li><b>No reiniciar entre T1 y T5</b>: la tarea 5 consulta el boleto comprado en la tarea 1.</li>
+<li>Abrir el laboratorio HTML e importar <code>registros_usabilidad_cinepolis.json</code> (botón «Importar JSON»). Ya contiene los datos del proyecto, las 5 tareas y U01–U05.</li>
+<li>Hacer las sesiones antes de las 8:00 p. m.; más tarde quedan pocas funciones «para hoy» y T1 podría no ser posible. Si ya no hay funciones hoy en Perisur, el moderador dice «hoy o mañana».</li>
+<li>Imprimir y recortar las tarjetas de tareas (sección 9). Tener cronómetro a la mano.</li>
+</ol>
+<div class="note">Todo es simulado: no se cobra nada y la tarjeta de prueba no es real. Nunca pedir ni capturar datos de una tarjeta real del participante.</div>
+
+<h2>5. Guion del moderador</h2>
+<p class="quote">«Gracias por participar. Estamos evaluando el sistema, no tus habilidades. Realiza las tareas como lo harías normalmente y, si puedes, di en voz alta lo que piensas. Puedes expresar tus dudas y dejar de participar cuando quieras. Registraremos los resultados sin publicar tu identidad. ¿Aceptas participar?»</p>
+<p>Si se graba pantalla o voz: «¿Nos autorizas a grabar la pantalla y tu voz sólo para este análisis?» (marcar el consentimiento en el HTML). Para cada tarea: entregar la tarjeta, leerla en voz alta, decir «Puedes empezar» e iniciar el cronómetro. Si pide ayuda: «¿Qué harías si estuvieras solo/a?». Si se interviene, registrar «Éxito con ayuda».</p>
+
+<h2>6. Tareas</h2>
+<table><tr><th>ID</th><th>Escenario</th><th>Tarea</th><th>Criterio de éxito y límite</th><th>Objetivo</th></tr><tr><td><b>T1</b></td><td>Hoy tienes la tarde libre y quieres ir al cine Perisur.</td><td>Comprar 1 boleto para hoy en el cine Perisur, para la película que prefieras, y llegar a la confirmación (pago con la tarjeta de prueba de tu tarjeta de tareas).</td><td>Aparece la pantalla «¡Listo! Tu compra está confirmada» con número de orden. Límite: 300 s.</td><td>120 s</td></tr><tr><td><b>T2</b></td><td>Mañana quieres ir al cine con tu pareja y quieren sentarse juntos.</td><td>Comprar 2 boletos de adulto con asientos juntos para cualquier función de mañana (cualquier película y cine).</td><td>Confirmación con 2 asientos contiguos en la misma fila (p. ej. H5 y H6). Límite: 300 s.</td><td>150 s</td></tr><tr><td><b>T3</b></td><td>Este fin de semana llevarás a tu sobrino de 6 años y a otro adulto. Antes de comprar quieres saber cuánto gastarás.</td><td>Encontrar una película apta para un niño de 6 años en Perisur y decir cuánto pagarías por 2 boletos de adulto y 2 de niño, incluido el cargo por servicio, sin pagar.</td><td>Elige una película AA o A y dice en voz alta el total que muestra la pantalla (boletos + cargo por servicio). El observador lo verifica. Límite: 180 s.</td><td>90 s</td></tr><tr><td><b>T4</b></td><td>Un amigo te regaló un pase Cinepass y quieres usarlo.</td><td>Para 2 boletos de adulto de cualquier función, usar el código Cinepass de tu tarjeta de tareas para que uno de los boletos salga pagado.</td><td>«Cinepass» aparece como «Promoción aplicada» y el descuento se ve en el total. Límite: 180 s.</td><td>90 s</td></tr><tr><td><b>T5</b></td><td>Ya compraste tu boleto (tarea 1). Ahora quieres saber a qué hora empieza y cómo llegar.</td><td>Consultar el boleto comprado en la tarea 1 y averiguar a qué hora empieza la función y cómo llegar al cine.</td><td>Abre el boleto (Mis boletos o confirmación), dice la hora de inicio y abre «Cómo llegar». Límite: 120 s.</td><td>45 s</td></tr></table>
+<p style="font-size:13px;color:#526575">Los tiempos objetivo son estimaciones del equipo para una persona sin experiencia previa con el sitio; se contrastarán con los resultados.</p>
+
+<h2>7. Reglas de medición</h2>
+<table><tr><th>Indicador</th><th>Regla</th></tr>
+<tr><td>Éxito</td><td>Criterio cumplido sin ayuda. Por separado: éxito con ayuda, fallido (criterio no cumplido o límite alcanzado) y abandono (el participante decide parar).</td></tr>
+<tr><td>Tiempo</td><td>Desde «Puedes empezar» hasta cumplir el criterio, abandonar o llegar al límite. Registrar segundos también en intentos fallidos.</td></tr>
+<tr><td>Errores</td><td>Cada acción incorrecta observable: entrar a una sección que no lleva a la tarea; elegir fecha, cine, tipo de boleto o cantidad equivocados y tener que corregirlos; tocar un elemento que no responde creyendo que era un botón; enviar un formulario con error de validación; usar «Regresar» porque se perdió. Explorar con la vista sin tocar no cuenta.</td></tr>
+<tr><td>Ayuda</td><td>Número de solicitudes del participante más intervenciones del moderador.</td></tr>
+<tr><td>Satisfacción</td><td>Al terminar cada tarea: «Del 1 (muy insatisfecho) al 5 (muy satisfecho), ¿qué tan satisfecho quedaste?». Si no responde, dejar vacío.</td></tr></table>
+
+<h2>8. Entrevista final</h2>
+<ol><li>¿Qué opinión general tienes del sistema?</li><li>¿Qué funcionó bien?</li><li>¿Qué dificultades encontraste?</li><li>¿Qué cambiarías y por qué?</li><li>Del 1 al 5, ¿qué tan satisfecho estás con el sistema en general?</li></ol>
+<p>Anotar las respuestas con las palabras del participante, separadas de la interpretación del equipo.</p>
+
+<h2>9. Prueba piloto</h2>
+<p><b>Piloto técnico automatizado (1 de diciembre de 2026).</b> Un script recorrió la ruta de cada tarea en la versión publicada, en escritorio (1366 px) y en celular (iPhone 13). Sólo verifica que las tareas se pueden completar; sus tiempos no son de personas y <b>no se reportan como métricas</b>.</p>
+<table><tr><th>Tarea</th><th>Dispositivo</th><th>Resultado</th></tr><tr><td>T1</td><td>Escritorio</td><td>Completada</td></tr><tr><td>T2</td><td>Escritorio</td><td>Completada</td></tr><tr><td>T3</td><td>Escritorio</td><td>Completada</td></tr><tr><td>T4</td><td>Escritorio</td><td>Completada</td></tr><tr><td>T5</td><td>Escritorio</td><td>Completada</td></tr><tr><td>T1</td><td>Móvil</td><td>Completada</td></tr><tr><td>T2</td><td>Móvil</td><td>Completada</td></tr><tr><td>T3</td><td>Móvil</td><td>Completada</td></tr><tr><td>T4</td><td>Móvil</td><td>Completada</td></tr><tr><td>T5</td><td>Móvil</td><td>Completada</td></tr></table>
+<p><b>Ajustes derivados del piloto:</b> T1 pedía originalmente una película específica que no tenía funciones ese día; como la cartelera de demostración cambia con la fecha, ahora es «la película que prefieras». T4 usaba Martes 2x1, que sólo aplica en martes; se cambió por un código Cinepass, válido cualquier día.</p>
+<div class="note"><b>Pendiente:</b> la guía pide también un piloto con una persona que no forme parte de la muestra. Háganlo con alguien distinto de U01–U05 antes de las sesiones formales.</div>
+
+<h2 class="pb">10. Tarjetas de tareas para el participante (recortar)</h2>
+<div class="cards"><div class="card"><p class="k">Tarea 1</p><p class="s">Hoy tienes la tarde libre y quieres ir al cine Perisur.</p><p><b>Comprar 1 boleto para hoy en el cine Perisur, para la película que prefieras, y llegar a la confirmación</b></p><p class="data">Tarjeta de prueba: <b>4242 4242 4242 4242</b> · Vence <b>12/30</b> · CVV <b>123</b><br>Correo: <b>prueba@correo.mx</b></p></div><div class="card"><p class="k">Tarea 2</p><p class="s">Mañana quieres ir al cine con tu pareja y quieren sentarse juntos.</p><p><b>Comprar 2 boletos de adulto con asientos juntos para cualquier función de mañana (cualquier película y cine).</b></p><p class="data">Tarjeta de prueba: <b>4242 4242 4242 4242</b> · Vence <b>12/30</b> · CVV <b>123</b><br>Correo: <b>prueba@correo.mx</b></p></div><div class="card"><p class="k">Tarea 3</p><p class="s">Este fin de semana llevarás a tu sobrino de 6 años y a otro adulto. Antes de comprar quieres saber cuánto gastarás.</p><p><b>Encontrar una película apta para un niño de 6 años en Perisur y decir cuánto pagarías por 2 boletos de adulto y 2 de niño, incluido el cargo por servicio, sin pagar.</b></p><p class="data">Tarjeta de prueba: <b>4242 4242 4242 4242</b> · Vence <b>12/30</b> · CVV <b>123</b><br>Correo: <b>prueba@correo.mx</b></p></div><div class="card"><p class="k">Tarea 4</p><p class="s">Un amigo te regaló un pase Cinepass y quieres usarlo.</p><p><b>Para 2 boletos de adulto de cualquier función, usar el código Cinepass para que uno de los boletos salga pagado.</b></p><p class="data">Tarjeta de prueba: <b>4242 4242 4242 4242</b> · Vence <b>12/30</b> · CVV <b>123</b><br>Correo: <b>prueba@correo.mx</b> · Código Cinepass: <b>CINEPASS-1001</b></p></div><div class="card"><p class="k">Tarea 5</p><p class="s">Ya compraste tu boleto (tarea 1). Ahora quieres saber a qué hora empieza y cómo llegar.</p><p><b>Consultar el boleto comprado en la tarea 1 y averiguar a qué hora empieza la función y cómo llegar al cine.</b></p><p class="data">Tarjeta de prueba: <b>4242 4242 4242 4242</b> · Vence <b>12/30</b> · CVV <b>123</b><br>Correo: <b>prueba@correo.mx</b></p></div></div>
+
+<h2>11. Lista de verificación</h2>
+<ul class="check"><li>Sitio publicado abre bien en el dispositivo de prueba.</li><li>JSON importado en el laboratorio HTML.</li><li>Cinco participantes agendados y guion de consentimiento listo.</li><li>Roles asignados.</li><li>Tarjetas impresas y cronómetro listo.</li><li>Piloto con una persona realizado.</li><li>Datos borrados antes de cada participante.</li><li>Al final: 25 intentos capturados, JSON exportado e informe en PDF desde «Imprimir / PDF».</li></ul>
+<p style="font-size:13px;color:#526575">Cinco usuarios permiten detectar problemas de forma exploratoria, no generalizar a toda la población.</p>
+</html>

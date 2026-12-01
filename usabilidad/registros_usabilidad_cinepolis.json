@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "system": "Cinépolis México — Rediseño UX/UI (prototipo funcional, PWA)",
+    "team": "Daniel del Valle Andrade (matrícula: ____)\nMario Imanol Jiménez Bibiano (matrícula: ____)\nEduardo Isa Sastre Flores (matrícula: ____)",
+    "date": "",
+    "version": "https://dandelva.github.io/ProyectoCinepolis-/ · rama gh-pages (versión publicada el 1 de diciembre de 2026)",
+    "goal": "Comprobar si personas que no participaron en el diseño pueden comprar boletos, elegir asientos juntos, calcular el costo total con cargo por servicio, aplicar un código promocional y consultar su boleto sin ayuda. Se investiga en particular si se resolvieron los hallazgos del análisis previo: el cargo por servicio oculto (H-01), la ventana de boletos confusa (H-02) y las funciones ya iniciadas (Obs. 1).",
+    "conditions": "Prueba moderada presencial con 5 participantes (U01–U05), una sesión individual de aprox. 15 min por persona. Dispositivo: [anotar celular/laptop y navegador]. Sitio publicado con datos, precios y pagos simulados; pago sólo con tarjeta de prueba (sin cargos reales). Mismo guion y estado inicial para todos: antes de cada participante se borran los datos guardados (Herramientas de prueba → Borrar datos). Entre T1 y T5 no se reinicia, porque T5 consulta el boleto comprado en T1. Tiempo medido con cronómetro desde la señal de inicio hasta el resultado o el límite. Error = acción incorrecta observable según la definición del protocolo. Prueba piloto técnica automatizada previa: las 5 tareas se pudieron completar en escritorio y móvil."
+  },
+  "tasks": [
+    {
+      "id": "2yluj0ei",
+      "name": "Comprar 1 boleto para hoy en el cine Perisur, para la película que prefieras, y llegar a la confirmación (pago con la tarjeta de prueba de tu tarjeta de tareas).",
+      "criterion": "Aparece la pantalla «¡Listo! Tu compra está confirmada» con número de orden. Límite: 300 s.",
+      "target": "120"
+    },
+    {
+      "id": "ix01dp6q",
+      "name": "Comprar 2 boletos de adulto con asientos juntos para cualquier función de mañana (cualquier película y cine).",
+      "criterion": "Confirmación con 2 asientos contiguos en la misma fila (p. ej. H5 y H6). Límite: 300 s.",
+      "target": "150"
+    },
+    {
+      "id": "0u95xs52",
+      "name": "Encontrar una película apta para un niño de 6 años en Perisur y decir cuánto pagarías por 2 boletos de adulto y 2 de niño, incluido el cargo por servicio, sin pagar.",
+      "criterion": "Elige una película AA o A y dice en voz alta el total que muestra la pantalla (boletos + cargo por servicio). El observador lo verifica. Límite: 180 s.",
+      "target": "90"
+    },
+    {
+      "id": "tzuh4q7m",
+      "name": "Para 2 boletos de adulto de cualquier función, usar el código Cinepass de tu tarjeta de tareas para que uno de los boletos salga pagado.",
+      "criterion": "«Cinepass» aparece como «Promoción aplicada» y el descuento se ve en el total. Límite: 180 s.",
+      "target": "90"
+    },
+    {
+      "id": "wr8p3tzm",
+      "name": "Consultar el boleto comprado en la tarea 1 y averiguar a qué hora empieza la función y cómo llegar al cine.",
+      "criterion": "Abre el boleto (Mis boletos o confirmación), dice la hora de inicio y abre «Cómo llegar». Límite: 120 s.",
+      "target": "45"
+    }
+  ],
+  "users": [
+    {
+      "id": "c5ivc0g2",
+      "code": "U01",
+      "profile": "",
+      "consent": false,
+      "opinion": "",
+      "positive": "",
+      "negative": "",
+      "suggestion": "",
+      "sat": "",
+      "runs": {}
+    },
+    {
+      "id": "rvb2j0c6",
+      "code": "U02",
+      "profile": "",
+      "consent": false,
+      "opinion": "",
+      "positive": "",
+      "negative": "",
+      "suggestion": "",
+      "sat": "",
+      "runs": {}
+    },
+    {
+      "id": "yenvhbb8",
+      "code": "U03",
+      "profile": "",
+      "consent": false,
+      "opinion": "",
+      "positive": "",
+      "negative": "",
+      "suggestion": "",
+      "sat": "",
+      "runs": {}
+    },
+    {
+      "id": "30zsfe30",
+      "code": "U04",
+      "profile": "",
+      "consent": false,
+      "opinion": "",
+      "positive": "",
+      "negative": "",
+      "suggestion": "",
+      "sat": "",
+      "runs": {}
+    },
+    {
+      "id": "zx3fmhu5",
+      "code": "U05",
+      "profile": "",
+      "consent": false,
+      "opinion": "",
+      "positive": "",
+      "negative": "",
+      "suggestion": "",
+      "sat": "",
+      "runs": {}
+    }
+  ],
+  "analysis": {
+    "findings": "",
+    "causes": "",
+    "improvements": "",
+    "conclusion": ""
+  }
+}
