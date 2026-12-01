@@ -9,6 +9,7 @@ import { CinemaPicker } from '../cinema/CinemaPicker';
 import { SearchDialog } from './SearchDialog';
 import { Toaster } from '../ui/Toaster';
 import { DemoPanel } from './DemoPanel';
+import { InstallButton, PwaStatus } from '../pwa/Pwa';
 
 /** Aviso permanente pero discreto: no tapa contenido (corrige H-05) y no se confunde con publicidad. */
 function DemoStrip() {
@@ -63,6 +64,7 @@ function Footer() {
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted">Rediseño UX/UI del sitio de Cinépolis México. Proyecto académico de Ingeniería de Usabilidad (UVP).</p>
           <button type="button" onClick={() => openDemo(true)} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-300 hover:underline"><Icon name="sliders" size={16} /> Herramientas de prueba</button>
+          <div className="mt-4"><InstallButton /></div>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
@@ -104,6 +106,7 @@ export function AppChrome() {
       <SearchDialog />
       <DemoPanel />
       <Toaster />
+      {!import.meta.env.VITE_SINGLE_FILE && <PwaStatus />}
     </>
   );
 }

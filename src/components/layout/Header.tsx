@@ -11,6 +11,7 @@ import { getCinema } from '../../data/cinemas';
 import { getMovie } from '../../data/movies';
 import { cn } from '../../lib/format';
 import { Dialog } from '../ui/Dialog';
+import { InstallButton } from '../pwa/Pwa';
 
 export const NAV = [
   { to: '/cartelera', label: 'Cartelera', icon: 'film' },
@@ -135,6 +136,7 @@ export function Header() {
             ))}
           </ul>
         </nav>
+        <InstallButton className="mt-4 w-full" />
       </Dialog>
     </header>
   );

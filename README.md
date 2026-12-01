@@ -4,6 +4,17 @@ Rediseño completo de la experiencia de compra de cinepolis.com/mx. Toma como ba
 
 > **Demostración.** Cartelera, cines, horarios, precios, asientos y pagos son datos simulados. Los títulos de las películas son ficticios para no presentar horarios ni precios inventados como si fueran reales. La pasarela de pago es un entorno de prueba: sólo acepta tarjetas de prueba y nunca realiza cobros. El proyecto no tiene afiliación oficial con la marca.
 
+## Aplicación instalable (PWA)
+
+La versión publicada desde `npm run build` es una **PWA**:
+
+- **Instalable** en Android, iPhone (Safari → Compartir → Agregar a inicio), Windows, macOS y ChromeOS. Tiene ícono propio, pantalla completa (`standalone`) y atajos a Cartelera, Horarios y Mis boletos.
+- **Funciona sin conexión.** El service worker guarda la app completa en caché y los datos de demostración viven en el dispositivo.
+- **Botón «Instalar app»** en el pie de página y en el menú móvil.
+- **Avisos** de «sin conexión», «lista para usarse sin conexión» y «nueva versión disponible · Actualizar».
+
+Para instalarla, el sitio debe servirse por **https** (o desde `localhost`, por ejemplo con `npm run preview`). El servidor debe redirigir las rutas a `index.html`. El archivo `Cinepolis-UX-Demo.html` no es instalable: abierto como archivo local, el navegador no permite service workers.
+
 ## Ejecutar
 
 **Sin instalar nada:** abre `Cinepolis-UX-Demo.html` con doble clic. Es la aplicación completa en un solo archivo y funciona sin conexión. Se regenera con `npm run build:single`.
