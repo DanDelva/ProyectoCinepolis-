@@ -72,7 +72,7 @@ export function PwaStatus() {
     window.addEventListener('online', on); window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
-  useEffect(() => { if (offlineReady) { const t = window.setTimeout(() => setOfflineReady(false), 5000); return () => window.clearTimeout(t); } }, [offlineReady, setOfflineReady]);
+  useEffect(() => { if (offlineReady) { const t = window.setTimeout(() => setOfflineReady(false), 2500); return () => window.clearTimeout(t); } }, [offlineReady, setOfflineReady]);
 
   return (
     <div className="no-print pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-3 lg:bottom-5">

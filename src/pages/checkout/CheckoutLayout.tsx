@@ -51,13 +51,13 @@ function MobileBar({ step }: { step: StepId }) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-950/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         {meta?.hint && <p className="mb-2 text-center text-xs font-semibold text-warn-400" role="status">{meta.hint}</p>}
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setOpen(true)} className="flex min-w-0 flex-col items-start rounded-xl px-1 text-left" aria-label={`Ver resumen del pedido. Total ${money(totals.total)}`}>
+          <button type="button" onClick={() => setOpen(true)} className="flex shrink-0 flex-col items-start rounded-xl px-1 text-left" aria-label={`Ver resumen del pedido. Total ${money(totals.total)}`}>
             <span className="flex items-center gap-1 text-[0.7rem] font-semibold text-subtle">Total <Icon name="chevron-up" size={14} /></span>
-            <span className="text-lg font-extrabold tabular-nums">{money(totals.total)}</span>
+            <span className="text-base font-extrabold tabular-nums xs:text-lg">{money(totals.total)}</span>
           </button>
           {meta && (
-            <Button size="lg" className="flex-1" disabled={meta.disabled} loading={meta.loading} onClick={() => handler.current?.()}>
-              {meta.label}
+            <Button size="lg" className="min-w-0 flex-1 !px-3" disabled={meta.disabled} loading={meta.loading} onClick={() => handler.current?.()} aria-label={meta.label}>
+              <span className="min-w-0 truncate">{meta.label}</span>
             </Button>
           )}
         </div>
@@ -94,18 +94,21 @@ function Inner() {
       clean();
     }
     if (pShow) {
-      setSp({}, { replace: true });
+      // El parámetro se conserva hasta resolver la función: así la guarda no redirige antes de tiempo.
       api.getShowtime(pShow).then((s) => {
         const av = showtimeAvailability(s, nowMs);
         if (!av.ok) {
           c.setMovie(s.movieId);
           setEntryError(`${av.title}: ${av.message} Elige otro horario.`);
+          setSp({}, { replace: true });
           nav('/comprar/funcion', { replace: true });
           return;
         }
         if (c.showtime && c.showtime.id !== s.id && c.showtime.movieId !== s.movieId && c.seats.length > 0) setReplace({ kind: 'showtime', showtime: s });
         else { c.setMovie(s.movieId); c.setShowtime(s); setCinema(s.cinemaId); }
-      }).catch((e: ApiError) => setEntryError(e.message));
+        setSp({}, { replace: true });
+      }).catch((e: ApiError) => { setEntryError(e.message); setSp({}, { replace: true }); });
+
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pMovie, pShow]);

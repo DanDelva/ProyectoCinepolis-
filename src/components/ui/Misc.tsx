@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/format';
 import { Icon, type IconName } from './Icon';
 import { Button } from './Button';
+import { haptic } from '../../lib/haptics';
 
 export function Badge({ children, tone = 'neutral', className, title }: { children: ReactNode; tone?: 'neutral' | 'brand' | 'ok' | 'warn' | 'bad' | 'club' | 'gold'; className?: string; title?: string }) {
   const tones = {
@@ -40,7 +41,7 @@ export function QuantityStepper({
         type="button"
         className={cn(dim, 'inline-flex items-center justify-center rounded-full border transition-colors',
           value > min ? 'border-brand-400 text-brand-300 hover:bg-brand-500/15' : 'border-line text-ink-600')}
-        onClick={() => onChange(Math.max(min, value - 1))}
+        onClick={() => { haptic(6); onChange(Math.max(min, value - 1)); }}
         disabled={value <= min}
         aria-label={`Quitar un ${label}`}
       >
@@ -51,7 +52,7 @@ export function QuantityStepper({
         type="button"
         className={cn(dim, 'inline-flex items-center justify-center rounded-full transition-colors',
           !atMax && !disabledReason ? 'bg-brand-500 text-white hover:bg-brand-400' : 'bg-ink-700 text-subtle')}
-        onClick={() => onChange(Math.min(max, value + 1))}
+        onClick={() => { haptic(8); onChange(Math.min(max, value + 1)); }}
         disabled={atMax || !!disabledReason}
         aria-label={`Agregar un ${label}`}
       >
@@ -135,7 +136,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
   value: T; onChange: (v: T) => void; options: { value: T; label: string; count?: number }[]; label: string; className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={cn('inline-flex rounded-2xl border border-line bg-ink-900 p-1', className)}>
+    <div role="tablist" aria-label={label} className={cn('grid w-full auto-cols-fr grid-flow-col rounded-2xl border border-line bg-ink-900 p-1 sm:inline-grid sm:w-auto sm:auto-cols-auto', className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -145,11 +146,11 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
             type="button"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={cn('rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors sm:px-4',
+            className={cn('min-w-0 rounded-xl px-2 py-2 text-center text-[0.8rem] leading-tight font-semibold transition-colors sm:px-4 sm:text-sm',
               active ? 'bg-brand-500 text-white shadow' : 'text-muted hover:text-white')}
           >
             {o.label}
-            {o.count !== undefined && <span className={cn('ml-1.5 text-xs', active ? 'text-white/80' : 'text-subtle')}>{o.count}</span>}
+            {o.count !== undefined && <span className={cn('ml-1 text-xs', active ? 'text-white/80' : 'text-subtle')}>{o.count}</span>}
           </button>
         );
       })}

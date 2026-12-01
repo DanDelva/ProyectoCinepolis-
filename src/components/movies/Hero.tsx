@@ -17,6 +17,7 @@ import { Badge } from '../ui/Misc';
 export function Hero({ movies }: { movies: Movie[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const start = useStartPurchase();
   const reduce = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
@@ -37,6 +38,13 @@ export function Hero({ movies }: { movies: Movie[] }) {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; setPaused(true); }}
+      onTouchEnd={(e) => {
+        const t = touch.current; touch.current = null; setPaused(false);
+        if (!t) return;
+        const dx = e.changedTouches[0].clientX - t.x; const dy = e.changedTouches[0].clientY - t.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }}
     >
       <div key={m.id} className="absolute inset-0 -z-10 animate-fade-in">
         <Poster movie={m} wide showTitle={false} className="h-full w-full !aspect-auto opacity-80" />

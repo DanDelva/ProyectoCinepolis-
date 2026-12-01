@@ -3,6 +3,7 @@ import { getMovies } from '../data/movies';
 import { Hero } from '../components/movies/Hero';
 import { CinemaBar } from '../components/cinema/CinemaPicker';
 import { Catalog } from '../components/movies/Catalog';
+import { NowShowing } from '../components/movies/NowShowing';
 import { useOrders } from '../store/orders';
 import { useAccount } from '../store/account';
 import { Icon } from '../components/ui/Icon';
@@ -45,6 +46,7 @@ export default function Home() {
       <Hero movies={featured} />
       <div className="container-page -mt-6 relative z-10"><CinemaBar /></div>
       <BuyAgain />
+      <NowShowing />
       <div className="container-page mt-12"><Catalog /></div>
 
       <section className="container-page mt-16" aria-labelledby="promos-home">

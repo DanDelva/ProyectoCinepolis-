@@ -197,7 +197,7 @@ export default function StepPago() {
           <p className="text-2xl font-extrabold tabular-nums">{money(totals.total)}</p>
           {totals.discounts.length > 0 && <p className="text-xs text-ok-400">Incluye {totals.discounts.map((d) => `${d.label} (−${money(d.amount)})`).join(', ')}</p>}
         </div>
-        <Button size="lg" className="hidden lg:inline-flex" loading={processing} disabled={promoInvalid} onClick={pay} icon="lock">{processing ? 'Procesando…' : `Pagar ${money(totals.total)}`}</Button>
+        <div className="hidden lg:block"><Button size="lg" loading={processing} disabled={promoInvalid} onClick={pay} icon="lock">{processing ? 'Procesando…' : `Pagar ${money(totals.total)}`}</Button></div>
       </div>
       <p className="text-xs text-subtle">Al pagar aceptas los términos de compra. Los boletos no son reembolsables salvo cancelación de la función. Tarjetas de prueba disponibles: {TEST_CARDS.map((t) => t.number).join(' · ')}.</p>
 

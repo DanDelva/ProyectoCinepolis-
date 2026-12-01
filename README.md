@@ -66,6 +66,19 @@ Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mas
 9. **Recuperación de errores.** Cada mensaje dice qué pasó, por qué y ofrece la siguiente acción: reintentar, alternativas o elegir otro asiento.
 10. **Ayuda.** Ayudas contextuales en el cargo por servicio, el apartado, las promociones, el CVV y las clasificaciones, y una página de Ayuda con preguntas frecuentes y glosario.
 
+## Innovaciones de interfaz
+
+- **Ahora en tu cine:** en Inicio aparecen las próximas funciones del cine elegido, con cuenta regresiva. Un toque lleva directo a Boletos con la función ya elegida.
+- **Vista desde tu asiento:** una vista previa en perspectiva de la pantalla según la fila y la columna elegidas, con una recomendación en texto (zona ideal, muy cerca, lateral).
+- **Respuesta háptica:** vibración breve en el celular al elegir asientos, cambiar cantidades y confirmar. Respeta «reducir movimiento».
+- **Gestos:** deslizar con el dedo en el carrusel principal.
+- **Boleto vivo:** cuenta regresiva hasta la función, aviso para llegar con tiempo y botón «Cómo llegar» que abre el mapa.
+- **Mapa de asientos adaptable:** en el celular muestra la sala completa ajustada al ancho; el zoom acerca para tocar con precisión.
+
+## Diseño móvil sin desbordamiento
+
+Una auditoría automática recorre todas las pantallas, diálogos y pasos de compra en 320, 360, 390 y 414 px. Detecta scroll horizontal y cualquier elemento que salga del viewport fuera de un contenedor con scroll propio. El resultado actual es cero desbordamientos.
+
 ## Arquitectura
 
 ```

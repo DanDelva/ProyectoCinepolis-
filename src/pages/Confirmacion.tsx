@@ -3,9 +3,12 @@ import { useLocation, useParams } from 'react-router-dom';
 import { useCheckout } from '../store/checkout';
 import { useOrders } from '../store/orders';
 import { TicketPass } from '../components/ticket/TicketPass';
+import { Countdown, mapsUrl } from '../components/ticket/Countdown';
+import { haptic } from '../lib/haptics';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { EmptyState, Notice } from '../components/ui/Misc';
 import { downloadIcs } from '../lib/ics';
+import { Icon } from '../components/ui/Icon';
 import { toast } from '../store/toasts';
 import { money } from '../lib/format';
 import { friendlyDate, time12 } from '../lib/dates';
@@ -26,7 +29,7 @@ export default function Confirmacion() {
   const fresh = (useLocation().state as { fresh?: boolean } | null)?.fresh;
   useEffect(() => {
     const c = useCheckout.getState();
-    if (order && c.showtime?.id === order.showtime.id && c.seats.every((s) => order.seats.includes(s))) c.reset();
+    if (order && c.showtime?.id === order.showtime.id && c.seats.every((s) => order.seats.includes(s))) { c.reset(); haptic([15, 60, 30]); }
   }, [order]);
   if (!order) {
     return <div className="container-page py-16"><EmptyState icon="ticket" title="No encontramos esta orden" message="Las órdenes de demostración se guardan sólo en este navegador."><ButtonLink to="/mis-boletos">Ver mis boletos</ButtonLink></EmptyState></div>;
@@ -48,15 +51,17 @@ export default function Confirmacion() {
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-balance">{fresh ? '¡Listo! Tu compra está confirmada' : 'Tu boleto'}</h1>
         <p className="mt-2 max-w-lg text-muted">Orden <strong className="font-mono text-fg">{order.id}</strong>. Enviaríamos la confirmación a <strong className="text-fg">{order.buyer.email}</strong>.</p>
         {order.pointsEarned > 0 && <p className="mt-1 text-sm text-club-400">Sumaste {order.pointsEarned} puntos Club Cinépolis.</p>}
+        <Countdown startsAt={order.showtime.startsAt} durationMin={order.movie.durationMin} className="mt-3" />
       </div>
       <Notice tone="warn" className="no-print mt-6" title="Compra de demostración">Este pedido se procesó en un entorno de prueba: no se realizó ningún cargo y el boleto no es válido en taquilla.</Notice>
 
       <div className="mt-6 animate-fade-up"><TicketPass order={order} /></div>
 
-      <div className="no-print mt-6 grid gap-2 sm:grid-cols-3">
-        <Button variant="secondary" icon="download" onClick={() => window.print()}>Guardar o imprimir</Button>
-        <Button variant="secondary" icon="calendar" onClick={() => downloadIcs({ title: `${order.movie.title} · ${order.cinema.name}`, start, end: new Date(start.getTime() + order.movie.durationMin * 60_000), location: `${order.cinema.name}, ${order.cinema.address}`, description: `Sala ${order.showtime.room}. Asientos ${order.seats.join(', ')}. Orden ${order.id} (demostración).` })}>Agregar al calendario</Button>
+      <div className="no-print mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Button variant="secondary" icon="download" onClick={() => window.print()}>Guardar</Button>
+        <Button variant="secondary" icon="calendar" onClick={() => downloadIcs({ title: `${order.movie.title} · ${order.cinema.name}`, start, end: new Date(start.getTime() + order.movie.durationMin * 60_000), location: `${order.cinema.name}, ${order.cinema.address}`, description: `Sala ${order.showtime.room}. Asientos ${order.seats.join(', ')}. Orden ${order.id} (demostración).` })}>Calendario</Button>
         <Button variant="secondary" icon="share" onClick={share}>Compartir</Button>
+        <a href={mapsUrl(order.cinema.name, order.cinema.address, order.cinema.city)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-ink-800 px-4 text-[0.95rem] font-semibold hover:bg-ink-700"><Icon name="pin" size={18} /> Cómo llegar</a>
       </div>
 
       <section className="no-print surface mt-6 p-5" aria-label="Desglose del pago">

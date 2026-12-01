@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addTickets, cta, fillPayment, noHorizontalScroll, pickFirstShowtime, reachReview, setup } from './helpers';
+import { addTickets, cta, fillPayment, noHorizontalScroll, pickFirstShowtime, setup } from './helpers';
 
 test.describe('Recorridos de usuario', () => {
   test('Usuario 1 · compra individual desde la página principal', async ({ page }) => {
@@ -126,5 +126,28 @@ test.describe('Recorridos de usuario', () => {
     await page.goto('/comprar/pago');
     await expect(page).toHaveURL(/\/comprar\/boletos/);
     await expect(page.getByText('Primero elige cuántos boletos necesitas.')).toBeVisible();
+  });
+});
+
+test.describe('Innovaciones', () => {
+  test('«Ahora en tu cine»: compra en un toque con la función ya elegida', async ({ page }) => {
+    await setup(page, { cinema: 'perisur' });
+    await page.goto('/');
+    const first = page.locator('section[aria-labelledby="now-h"] button').first();
+    await expect(first).toBeVisible();
+    await first.click();
+    await expect(page).toHaveURL(/\/comprar\/boletos$/);
+    await expect(page.getByRole('heading', { name: '¿Cuántos boletos necesitas?' })).toBeVisible();
+  });
+
+  test('vista desde el asiento y horarios desde la página Horarios', async ({ page }) => {
+    await setup(page, { cinema: 'perisur' });
+    await page.goto('/horarios');
+    await page.locator('article ul button[aria-pressed]').first().click();
+    await expect(page).toHaveURL(/\/comprar\/boletos$/);
+    await page.getByRole('button', { name: 'Agregar un boleto Admisión General' }).click();
+    await page.getByRole('button', { name: 'Elegir asiento' }).filter({ visible: true }).last().click();
+    await page.getByRole('button', { name: 'Mejor asiento disponible' }).click();
+    await expect(page.getByText(/^Vista desde [A-N]\d+$/)).toBeVisible();
   });
 });

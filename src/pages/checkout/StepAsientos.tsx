@@ -5,6 +5,8 @@ import { useAsync } from '../../hooks/useAsync';
 import { api, ApiError } from '../../services/api';
 import { bestContiguous } from '../../services/seats';
 import { SeatLegend, SeatMap } from '../../components/checkout/SeatMap';
+import { SeatView } from '../../components/checkout/SeatView';
+import { haptic } from '../../lib/haptics';
 import { HoldTimer } from '../../components/checkout/CartSummary';
 import { useFlowAction } from '../../components/checkout/FlowAction';
 import { Button } from '../../components/ui/Button';
@@ -47,10 +49,11 @@ export default function StepAsientos() {
 
   const toggle = (s: Seat) => {
     setFull(false);
-    if (c.seats.includes(s.id)) { c.toggleSeat(s.id); return; }
-    if (c.seats.length >= need && need > 1) { setFull(true); return; }
+    if (c.seats.includes(s.id)) { c.toggleSeat(s.id); haptic(6); return; }
+    if (c.seats.length >= need && need > 1) { setFull(true); haptic([20, 40, 20]); return; }
     if (s.kind === 'wheelchair') { setWheel(s); return; }
     c.toggleSeat(s.id);
+    haptic(10);
   };
 
   const pickBest = () => {
@@ -69,6 +72,7 @@ export default function StepAsientos() {
       const r = await api.holdSeats(st.id, c.seats);
       if (r.ok) {
         c.setHold({ expiresAt: r.expiresAt, seats: [...c.seats] });
+        haptic([12, 30, 12]);
         nav('/comprar/alimentos');
       } else {
         c.setSeats(c.seats.filter((s) => !r.taken.includes(s)));
@@ -122,6 +126,8 @@ export default function StepAsientos() {
             </>
           )}
       </div>
+
+      {map.data && c.seats.length > 0 && <SeatView map={map.data} seatId={c.seats[c.seats.length - 1]} />}
 
       {c.seats.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Asientos seleccionados">

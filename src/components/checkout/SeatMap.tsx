@@ -43,14 +43,19 @@ export function SeatMap({ map, selected, onToggle, room, flash = [] }: {
   const [base, setBase] = useState(28);
   const [zoom, setZoom] = useState(1);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [narrow, setNarrow] = useState(false);
 
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      const w = el.clientWidth - 2 * 26 - 16;
-      const size = Math.floor((w - (map.columns - 1) * 4) / map.columns);
-      setBase(Math.max(16, Math.min(34, size)));
+      // Ancho disponible = contenedor − relleno (16) − etiquetas de fila (20 px + separación, una o dos).
+      const isNarrow = el.clientWidth < 480;
+      const gapGuess = (el.clientWidth - 60) / map.columns < 22 ? 3 : 5;
+      const w = el.clientWidth - 16 - (isNarrow ? 1 : 2) * (20 + gapGuess) - 2;
+      const size = Math.floor((w - (map.columns - 1) * gapGuess) / map.columns);
+      setBase(Math.max(9, Math.min(34, size)));
+      setNarrow(el.clientWidth < 480);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -90,14 +95,14 @@ export function SeatMap({ map, selected, onToggle, room, flash = [] }: {
   return (
     <div className="relative">
       <div className="absolute top-0 right-0 z-10 flex gap-1 rounded-xl border border-line bg-ink-900/90 p-1">
-        <IconButton icon="zoom-out" label="Alejar mapa" size={34} onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.2).toFixed(1)))} disabled={zoom <= 0.8} />
-        <IconButton icon="zoom-in" label="Acercar mapa" size={34} onClick={() => setZoom((z) => Math.min(2, +(z + 0.2).toFixed(1)))} disabled={zoom >= 2} />
+        <IconButton icon="zoom-out" label="Alejar mapa" size={34} onClick={() => setZoom((z) => Math.max(1, +(z - (base < 20 ? 0.45 : 0.2)).toFixed(2)))} disabled={zoom <= 1} />
+        <IconButton icon="zoom-in" label="Acercar mapa" size={34} className={base < 20 && zoom === 1 ? 'text-brand-300 ring-1 ring-brand-500/60' : undefined} onClick={() => setZoom((z) => Math.min(2.4, +(z + (base < 20 ? 0.45 : 0.2)).toFixed(2)))} disabled={zoom >= 2.4} />
       </div>
       <div className="mx-auto mb-5 max-w-md pt-10 text-center sm:pt-2" aria-hidden="true">
         <svg viewBox="0 0 300 30" className="w-full"><path d="M10 26 Q150 -6 290 26" fill="none" stroke="url(#scr)" strokeWidth="4" strokeLinecap="round" /><defs><linearGradient id="scr" x1="0" x2="1"><stop offset="0" stopColor="#5d8dff" stopOpacity="0.2" /><stop offset="0.5" stopColor="#93b2ff" /><stop offset="1" stopColor="#5d8dff" stopOpacity="0.2" /></linearGradient></defs></svg>
         <p className="-mt-1 text-[0.7rem] font-bold uppercase tracking-[0.3em] text-subtle">Pantalla · Sala {room}</p>
       </div>
-      <div ref={wrapRef} className="overflow-auto overscroll-contain pb-2" style={{ maxHeight: '62vh' }}>
+      <div ref={wrapRef} className="overflow-auto overscroll-contain pb-2" style={{ maxHeight: '62vh', maskImage: zoom > 1 ? 'linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)' : undefined }}>
         <div
           role="grid"
           aria-label={`Mapa de asientos de la sala ${room}. Usa las flechas para moverte y Enter para elegir.`}
@@ -140,12 +145,15 @@ export function SeatMap({ map, selected, onToggle, room, flash = [] }: {
                   );
                 })}
               </div>
-              <span className="w-5 shrink-0 text-center text-xs font-bold text-subtle" aria-hidden="true">{row}</span>
+              {!narrow && <span className="w-5 shrink-0 text-center text-xs font-bold text-subtle" aria-hidden="true">{row}</span>}
             </div>
           ))}
         </div>
       </div>
-      <p className="mt-1 text-center text-[0.72rem] text-subtle">La numeración de asientos va de izquierda a derecha viendo hacia la pantalla.</p>
+      <p className="mt-1 text-center text-[0.72rem] text-subtle">
+        {base < 20 && zoom === 1 ? 'Toca «+» para acercar y elegir con precisión, o usa «Mejores asientos». ' : ''}
+        Numeración de izquierda a derecha, viendo hacia la pantalla.
+      </p>
     </div>
   );
 }

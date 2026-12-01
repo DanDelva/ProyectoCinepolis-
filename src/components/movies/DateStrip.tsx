@@ -17,7 +17,7 @@ export function DateStrip({ days, value, onChange, nowMs, counts, label = 'Elige
   const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * 240, behavior: 'smooth' });
   return (
     <div className="flex items-center gap-1">
-      <IconButton icon="chevron-left" label="Fechas anteriores" onClick={() => scroll(-1)} className="hidden sm:inline-flex" />
+      <div className="hidden sm:block"><IconButton icon="chevron-left" label="Fechas anteriores" onClick={() => scroll(-1)} /></div>
       <div ref={ref} role="radiogroup" aria-label={label} className="scrollbar-none -mx-1 flex flex-1 snap-x gap-2 overflow-x-auto px-1 py-1">
         {days.map((d) => {
           const date = fromDayKey(d);
@@ -45,7 +45,7 @@ export function DateStrip({ days, value, onChange, nowMs, counts, label = 'Elige
           );
         })}
       </div>
-      <IconButton icon="chevron-right" label="Fechas siguientes" onClick={() => scroll(1)} className="hidden sm:inline-flex" />
+      <div className="hidden sm:block"><IconButton icon="chevron-right" label="Fechas siguientes" onClick={() => scroll(1)} /></div>
     </div>
   );
 }

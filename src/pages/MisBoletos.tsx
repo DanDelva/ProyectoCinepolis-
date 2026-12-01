@@ -8,6 +8,7 @@ import { getMovie } from '../data/movies';
 import { Poster } from '../components/movies/Poster';
 import { Badge } from '../components/ui/Misc';
 import { Icon } from '../components/ui/Icon';
+import { Countdown } from '../components/ticket/Countdown';
 
 export default function MisBoletos() {
   const orders = useOrders((s) => s.orders);
@@ -25,6 +26,7 @@ export default function MisBoletos() {
             <p className="truncate font-bold">{o.movie.title}</p>
             <p className="text-sm text-muted">{friendlyDate(d, new Date())} · {time12(d)} · {o.cinema.name}</p>
             <p className="text-xs text-subtle">Asientos {o.seats.join(', ')} · {money(o.total)} · <span className="font-mono">{o.id}</span></p>
+            <Countdown startsAt={o.showtime.startsAt} durationMin={o.movie.durationMin} className="mt-1.5 !px-2 !py-0.5 !text-xs" />
           </div>
           <Badge tone="gold">Demo</Badge>
           <Icon name="chevron-right" className="text-subtle" />
