@@ -4,6 +4,10 @@ Rediseño completo de la experiencia de compra de cinepolis.com/mx. Toma como ba
 
 > **Demostración.** Cartelera, cines, horarios, precios, asientos y pagos son datos simulados. Los títulos de las películas son ficticios para no presentar horarios ni precios inventados como si fueran reales. La pasarela de pago es un entorno de prueba: sólo acepta tarjetas de prueba y nunca realiza cobros. El proyecto no tiene afiliación oficial con la marca.
 
+## En línea
+
+**https://dandelva.github.io/ProyectoCinepolis-/** (GitHub Pages, rama `gh-pages`). Para regenerarla: `npm run build:pages` y publicar el contenido de `dist-pages/`.
+
 ## Aplicación instalable (PWA)
 
 La versión publicada desde `npm run build` es una **PWA**:

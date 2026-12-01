@@ -36,7 +36,7 @@ function PageFallback() {
   );
 }
 
-const HOME_HREF = import.meta.env.VITE_SINGLE_FILE ? '#/' : '/';
+const HOME_HREF = import.meta.env.VITE_SINGLE_FILE ? '#/' : import.meta.env.BASE_URL;
 
 function RouteError() {
   const err = useRouteError() as Error | undefined;
@@ -93,7 +93,7 @@ const router = createRouter([
       { path: '*', element: s(<NotFound />) },
     ],
   },
-]);
+], import.meta.env.VITE_SINGLE_FILE ? {} : { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });
 
 export default function App() {
   return <RouterProvider router={router} />;

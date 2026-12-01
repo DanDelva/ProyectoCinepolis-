@@ -11,7 +11,8 @@
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "lint:types": "tsc -b --noEmit"
+    "lint:types": "tsc -b --noEmit",
+    "build:pages": "tsc -b && BASE_PATH=/ProyectoCinepolis-/ vite build --outDir dist-pages && cp dist-pages/index.html dist-pages/404.html && touch dist-pages/.nojekyll"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.2.8",
