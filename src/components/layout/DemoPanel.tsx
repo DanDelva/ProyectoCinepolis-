@@ -55,7 +55,7 @@ export function DemoPanel() {
         <Button variant="danger" block icon="trash" onClick={() => {
           for (const k of ['cx-checkout', 'cx-orders', 'cx-account', 'cx-preferences', 'cx-sold-seats']) localStorage.removeItem(k);
           toast({ tone: 'info', title: 'Datos de la demostración borrados', body: 'Recargando…' });
-          window.setTimeout(() => window.location.assign('/'), 600);
+          window.setTimeout(() => window.location.assign(import.meta.env.VITE_SINGLE_FILE ? '#/' : '/'), 600);
         }}>Borrar datos guardados de la demostración</Button>
       </div>
     </Dialog>

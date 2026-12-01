@@ -6,6 +6,8 @@ Rediseño completo de la experiencia de compra de cinepolis.com/mx. Toma como ba
 
 ## Ejecutar
 
+**Sin instalar nada:** abre `Cinepolis-UX-Demo.html` con doble clic. Es la aplicación completa en un solo archivo y funciona sin conexión. Se regenera con `npm run build:single`.
+
 ```bash
 npm install
 npm run dev          # http://localhost:5173

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider, useRouteError } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider, useRouteError } from 'react-router-dom';
 import { AppChrome } from './components/layout/Chrome';
 import Home from './pages/Home';
 import { Skeleton } from './components/ui/Misc';
@@ -36,6 +36,8 @@ function PageFallback() {
   );
 }
 
+const HOME_HREF = import.meta.env.VITE_SINGLE_FILE ? '#/' : '/';
+
 function RouteError() {
   const err = useRouteError() as Error | undefined;
   return (
@@ -45,7 +47,7 @@ function RouteError() {
       {err?.message && <p className="mt-2 text-xs text-subtle">Detalle técnico: {err.message}</p>}
       <div className="mt-6 flex justify-center gap-3">
         <button type="button" className="rounded-xl bg-brand-500 px-5 py-3 font-semibold text-white" onClick={() => window.location.reload()}>Reintentar</button>
-        <a href="/" className="rounded-xl border border-line-strong px-5 py-3 font-semibold">Ir al inicio</a>
+        <a href={HOME_HREF} className="rounded-xl border border-line-strong px-5 py-3 font-semibold">Ir al inicio</a>
       </div>
     </div>
   );
@@ -53,7 +55,10 @@ function RouteError() {
 
 const s = (el: React.ReactNode) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
 
-const router = createBrowserRouter([
+/** En la versión de un solo archivo se usa enrutamiento por hash para abrirla sin servidor. */
+const createRouter = import.meta.env.VITE_SINGLE_FILE ? createHashRouter : createBrowserRouter;
+
+const router = createRouter([
   {
     element: <AppChrome />,
     errorElement: <RouteError />,
