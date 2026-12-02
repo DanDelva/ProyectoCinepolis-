@@ -70,7 +70,7 @@ function ResumeCart() {
   if (!showtime || loc.pathname.startsWith('/comprar') || loc.pathname.startsWith('/orden')) return null;
   const m = getMovie(showtime.movieId);
   return (
-    <Link to="/comprar" className="hidden items-center gap-2 rounded-xl border border-brand-500/50 bg-brand-500/10 px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-brand-500/20 md:flex" title="Retomar compra en curso">
+    <Link to="/comprar" className="hidden items-center gap-2 rounded-xl border border-brand-500/50 bg-brand-500/10 px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-brand-500/20 2xl:flex" title="Retomar compra en curso">
       <Icon name="cart" size={18} />
       <span className="max-w-36 truncate">Retomar: {m?.title}</span>
     </Link>
@@ -102,14 +102,14 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => openCinemaPicker()} className="hidden max-w-40 min-w-0 items-center gap-1.5 xl:max-w-48 rounded-xl px-2.5 py-2 text-sm text-muted hover:bg-ink-800 hover:text-white sm:flex" title="Cambiar cine">
+          <button type="button" onClick={() => openCinemaPicker()} className="hidden max-w-40 min-w-0 shrink items-center gap-1.5 overflow-hidden xl:max-w-48 rounded-xl px-2.5 py-2 text-sm text-muted hover:bg-ink-800 hover:text-white sm:flex" title="Cambiar cine">
             <Icon name="pin" size={18} className="shrink-0 text-brand-300" />
             <span className="truncate font-semibold">{cinema ? cinema.name : 'Elige tu cine'}</span>
           </button>
           <ResumeCart />
           <IconButton icon="search" label="Buscar películas o cines" onClick={() => setSearch(true)} />
           {showtime && !loc.pathname.startsWith('/comprar') && (
-            <IconButton icon="cart" label="Retomar compra en curso" className="relative text-brand-300 md:hidden" onClick={() => nav('/comprar')} />
+            <IconButton icon="cart" label="Retomar compra en curso" className="relative text-brand-300 2xl:hidden" onClick={() => nav('/comprar')} />
           )}
           <Link to="/club" className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-muted hover:bg-ink-800 hover:text-white" aria-label={account ? `Mi cuenta: ${account.name}` : 'Iniciar sesión o crear cuenta'}>
             <span className={cn('grid h-8 w-8 place-items-center rounded-full', account ? 'bg-club-500 text-white' : 'bg-ink-800')}>
