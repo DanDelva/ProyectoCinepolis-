@@ -184,4 +184,28 @@ test.describe('Casos límite', () => {
       await noHorizontalScroll(page);
     }
   });
+
+  test('la página sigue bajando después de cerrar ventanas (elegir cine, búsqueda, menú)', async ({ page }) => {
+    await setup(page);
+    const canScroll = async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.mouse.wheel(0, 800);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+      expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+    };
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Elegir cine' }).filter({ visible: true }).first().click();
+    await page.getByPlaceholder('Busca por cine, ciudad o estado').fill('perisur');
+    await page.getByRole('button', { name: /^Perisur/ }).click();
+    await canScroll();
+    await page.getByRole('button', { name: 'Buscar películas o cines' }).click();
+    await page.keyboard.press('Escape');
+    await canScroll();
+    const menu = page.getByRole('button', { name: 'Abrir menú' });
+    if (await menu.isVisible()) {
+      await menu.click();
+      await page.getByRole('dialog').getByRole('link', { name: 'Horarios' }).click();
+      await canScroll();
+    }
+  });
 });

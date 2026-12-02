@@ -7,6 +7,16 @@ import { IconButton } from './Button';
  * En móvil se presenta como hoja inferior con altura máxima y pie fijo,
  * para que el botón principal siempre sea visible (Obs. 2 del análisis).
  */
+/** Bloqueo de desplazamiento con contador: si hay dos diálogos abiertos, sólo se libera al cerrar el último. */
+let locks = 0;
+function lockScroll() {
+  if (locks++ === 0) document.documentElement.style.overflow = 'hidden';
+}
+function unlockScroll() {
+  locks = Math.max(0, locks - 1);
+  if (locks === 0) document.documentElement.style.overflow = '';
+}
+
 export function Dialog({
   open, onClose, title, description, children, footer, size = 'md', dismissible = true, labelledBy,
 }: {
@@ -24,19 +34,18 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
 
+  // Abre el diálogo y bloquea el desplazamiento de la página; al cerrarse (o desmontarse)
+  // siempre lo libera. Antes el bloqueo se quedaba puesto y la página dejaba de bajar.
   useEffect(() => {
     const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      d.showModal();
-      document.documentElement.style.overflow = 'hidden';
-    } else if (!open && d.open) {
-      d.close();
-    }
-    return () => { if (!open) document.documentElement.style.overflow = ''; };
+    if (!d || !open) return;
+    if (!d.open) d.showModal();
+    lockScroll();
+    return () => {
+      unlockScroll();
+      if (d.open) d.close();
+    };
   }, [open]);
-
-  useEffect(() => () => { document.documentElement.style.overflow = ''; }, []);
 
   return (
     <dialog
