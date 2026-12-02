@@ -7,7 +7,8 @@ import { evaluatePromo, isValidCode } from '../../src/domain/promotions';
 import { computeTotals } from '../../src/domain/order';
 import { getPromotion } from '../../src/data/promotions';
 import { getMovie, getMovies } from '../../src/data/movies';
-import { cardBrand, expiryError, luhn } from '../../src/lib/card';
+import { cardBrand, cardNumberError, expiryError, formatCardNumber, luhn } from '../../src/lib/card';
+import { emailError, suggestEmail } from '../../src/lib/email';
 import { generateDay, showtimesFor } from '../../src/services/showtimes';
 import { bestContiguous, buildSeatMap } from '../../src/services/seats';
 import { firstIncomplete, missingMessage } from '../../src/components/checkout/flow';
@@ -184,5 +185,46 @@ describe('tarjetas de prueba', () => {
     expect(expiryError('12/30', new Date(2026, 11, 1))).toBeNull();
     expect(expiryError('11/26', new Date(2026, 11, 1))).toMatch(/vencida/);
     expect(expiryError('13/30', new Date(2026, 11, 1))).toMatch(/mes/);
+  });
+});
+
+describe('número de tarjeta con los dígitos necesarios', () => {
+  it('dice cuántos dígitos faltan según la marca', () => {
+    expect(cardNumberError('')).toMatch(/Escribe el número/);
+    expect(cardNumberError('4242 4242 4242')).toBe('Faltan 4 dígitos: llevas 12 de 16.');
+    expect(cardNumberError('4242 4242 4242 424')).toBe('Falta 1 dígito: llevas 15 de 16.');
+    expect(cardNumberError('3782 822463 1000')).toBe('Falta 1 dígito: llevas 14 de 15.');
+    expect(cardNumberError('6011 1111 1111 1117')).toMatch(/Sólo aceptamos/);
+    expect(cardNumberError('4242 4242 4242 4241')).toMatch(/no es válido/);
+    expect(cardNumberError('4242 4242 4242 4242')).toBeNull();
+    expect(cardNumberError('3782 822463 10005')).toBeNull();
+  });
+  it('no deja escribir más dígitos de los que lleva la marca', () => {
+    expect(formatCardNumber('42424242424242429999')).toBe('4242 4242 4242 4242');
+    expect(formatCardNumber('3782822463100059')).toBe('3782 822463 10005');
+  });
+});
+
+describe('validación del correo', () => {
+  it('acepta correos válidos', () => {
+    for (const e of ['ana@correo.mx', 'ana.lopez+cine@gmail.com', 'a_b-c@sub.dominio.com.mx']) expect(emailError(e)).toBeNull();
+  });
+  it('explica exactamente qué está mal', () => {
+    expect(emailError('')).toMatch(/Escribe tu correo/);
+    expect(emailError('ana lopez@gmail.com')).toMatch(/espacios/);
+    expect(emailError('anagmail.com')).toMatch(/Falta la @/);
+    expect(emailError('ana@@gmail.com')).toMatch(/una @/);
+    expect(emailError('@gmail.com')).toMatch(/antes de la @/);
+    expect(emailError('ana@')).toMatch(/Falta el dominio/);
+    expect(emailError('ana@gmail')).toMatch(/terminación/);
+    expect(emailError('ana@gmail.c')).toMatch(/al menos 2 letras/);
+    expect(emailError('ana@gmail..com')).toMatch(/no es válido/);
+    expect(emailError('ana..lopez@gmail.com')).toMatch(/puntos/);
+    expect(emailError('añá@gmail.com')).toMatch(/sólo se permiten/);
+  });
+  it('sugiere correcciones de dominios frecuentes', () => {
+    expect(suggestEmail('ana@gmial.com')).toBe('ana@gmail.com');
+    expect(suggestEmail('ana@hotmail.con')).toBe('ana@hotmail.com');
+    expect(suggestEmail('ana@gmail.com')).toBeNull();
   });
 });

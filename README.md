@@ -27,8 +27,8 @@ Para instalarla, el sitio debe servirse por **https** (o desde `localhost`, por 
 npm install
 npm run dev          # http://localhost:5173
 npm run build && npm run preview   # versión de producción en http://localhost:4173
-npm test             # 28 pruebas unitarias (Vitest)
-npm run test:e2e     # 28 pruebas E2E (Playwright, escritorio + iPhone 13)
+npm test             # 33 pruebas unitarias (Vitest)
+npm run test:e2e     # 29 pruebas E2E (Playwright, escritorio + iPhone 13)
 ```
 
 Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mastercard, aprobada) y `4000 0000 0000 0002` (rechazada). Códigos: `CINEPASS-1001` y `FOLIO-2026-A`. Todo esto aparece también en **Herramientas de prueba**, el enlace de la franja superior.
@@ -73,6 +73,9 @@ Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mas
 - **Respuesta háptica:** vibración breve en el celular al elegir asientos, cambiar cantidades y confirmar. Respeta «reducir movimiento».
 - **Gestos:** deslizar con el dedo en el carrusel principal.
 - **Boleto vivo:** cuenta regresiva hasta la función, aviso para llegar con tiempo y botón «Cómo llegar» que abre el mapa.
+- **Pago con tarjeta en vista previa:** una tarjeta animada se llena mientras escribes y gira para mostrar el reverso al capturar el código de seguridad. El campo sólo admite los dígitos de cada marca (16 en Visa y Mastercard, 15 en American Express), con contador y mensajes como «Faltan 4 dígitos: llevas 12 de 16».
+- **Correo validado:** el mensaje dice exactamente qué corregir (falta la @, falta el dominio, terminación inválida, espacios o puntos de más), sugiere correcciones como gmial.com → gmail.com y marca el correo válido con una palomita.
+- **Animación de pago aprobado:** el procesamiento muestra sus pasos (verificar tarjeta, autorizar, apartar asientos) y al aprobarse aparece una palomita animada con el monto, la tarjeta y el folio de autorización antes de pasar a la confirmación. Con «reducir movimiento» las animaciones se vuelven instantáneas.
 - **Mapa de asientos adaptable:** en el celular muestra la sala completa ajustada al ancho; el zoom acerca para tocar con precisión.
 
 ## Diseño móvil sin desbordamiento

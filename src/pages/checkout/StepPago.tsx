@@ -1,11 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOrder } from '../../hooks/useOrder';
 import { useFlowAction } from '../../components/checkout/FlowAction';
 import { Button } from '../../components/ui/Button';
 import { InfoTip, Notice } from '../../components/ui/Misc';
 import { Icon } from '../../components/ui/Icon';
-import { BRAND_LABEL, cardBrand, digitsOnly, expiryError, formatCardNumber, formatExpiry, last4, luhn, TEST_CARDS } from '../../lib/card';
+import { BRAND_LABEL, cardBrand, cardLength, cardNumberError, digitsOnly, expiryError, formatCardNumber, formatExpiry, last4, TEST_CARDS } from '../../lib/card';
+import { emailError, suggestEmail } from '../../lib/email';
+import { haptic } from '../../lib/haptics';
+import { CardPreview } from '../../components/checkout/CardPreview';
+import { PaymentOverlay } from '../../components/checkout/PaymentOverlay';
 import { money, cn } from '../../lib/format';
 import { now, nowMs } from '../../lib/clock';
 import { chargeSandbox } from '../../services/payments';
@@ -16,8 +20,9 @@ import { computeTotals } from '../../domain/order';
 import { useUi } from '../../store/ui';
 import type { CardBrand } from '../../domain/types';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const DOMAIN_FIXES: Record<string, string> = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'yahoo.con': 'yahoo.com' };
+function reducedMotion() {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
 
 function newKey() {
   return `idem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -43,7 +48,11 @@ export default function StepPago() {
   const [cvv, setCvv] = useState('');
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'processing' | 'error'>('idle');
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [focus, setFocus] = useState<string | null>(null);
+  const [procStep, setProcStep] = useState(0);
+  const [approved, setApproved] = useState<{ amount: number; card: string; authorization: string; redirectMs: number } | null>(null);
   const [payError, setPayError] = useState<{ title: string; body: string } | null>(null);
   const keyRef = useRef<string>(newKey());
   const inFlight = useRef(false);
@@ -53,28 +62,40 @@ export default function StepPago() {
   const promoEval = c.ticketPromo ? totals.promoEvaluations[c.ticketPromo.id] : null;
   const promoInvalid = promoEval?.state === 'invalid';
 
-  const domain = email.split('@')[1]?.toLowerCase();
-  const suggestion = domain && DOMAIN_FIXES[domain] ? `${email.split('@')[0]}@${DOMAIN_FIXES[domain]}` : null;
+  const suggestion = suggestEmail(email);
+  const cardDigits = digitsOnly(card).length;
+  const cardNeed = cardLength(brand ?? 'desconocida');
+
+  // Avance visible de los pasos mientras el banco de prueba responde.
+  useEffect(() => {
+    if (status !== 'processing') return;
+    setProcStep(0);
+    const t = setTimeout(() => setProcStep(1), 550);
+    return () => clearTimeout(t);
+  }, [status]);
 
   const errors = useMemo(() => ({
     first: first.trim().length < 2 ? 'Escribe tu nombre.' : null,
     last: last.trim().length < 2 ? 'Escribe tu apellido.' : null,
-    email: !EMAIL_RE.test(email.trim()) ? 'Escribe un correo válido. Ahí te enviaremos tu boleto.' : null,
-    card: !luhn(card) ? 'Revisa el número de tarjeta: parece incompleto o tiene un error.' : null,
+    email: emailError(email),
+    card: cardNumberError(card),
     holder: holder.trim().length < 3 ? 'Escribe el nombre como aparece en la tarjeta.' : null,
     exp: expiryError(exp, now()),
     cvv: !new RegExp(`^\\d{${brand === 'amex' ? 4 : 3}}$`).test(cvv) ? `Escribe los ${brand === 'amex' ? 4 : 3} dígitos de seguridad.` : null,
   }), [first, last, email, card, holder, exp, cvv, brand]);
   const firstError = (Object.keys(errors) as (keyof typeof errors)[]).find((k) => errors[k]);
   const show = (k: keyof typeof errors) => (touched[k] || submitted) && errors[k];
-  const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const blur = (k: string) => () => { setTouched((t) => ({ ...t, [k]: true })); setFocus(null); };
+  const onFocus = (k: string) => () => setFocus(k);
 
   const pay = async () => {
-    if (inFlight.current || status === 'processing') return; // prevención de doble clic
+    if (inFlight.current || status === 'processing' || status === 'success') return; // prevención de doble clic
     setSubmitted(true);
+    setAttempt((a) => a + 1);
     setPayError(null);
     if (firstError) {
       document.getElementById(`f-${firstError}`)?.focus();
+      haptic([30, 40, 30]);
       return;
     }
     if (promoInvalid) return;
@@ -85,7 +106,7 @@ export default function StepPago() {
     try {
       const existing = useOrders.getState().byKey(keyRef.current);
       if (existing) { nav(`/orden/${existing.id}`, { replace: true }); return; }
-      await chargeSandbox({ idempotencyKey: keyRef.current, amount: finalTotals.total, cardNumber: card });
+      const { authorization } = await chargeSandbox({ idempotencyKey: keyRef.current, amount: finalTotals.total, cardNumber: card });
       const st = c.showtime!;
       const order: DemoOrder = {
         id: `CX-${Date.now().toString(36).toUpperCase().slice(-6)}${Math.floor(Math.random() * 90 + 10)}`,
@@ -110,11 +131,17 @@ export default function StepPago() {
       addOrder(order);
       api.commitSeats(st.id, c.seats);
       if (order.pointsEarned) addPoints(order.pointsEarned);
-      // El carrito se vacía en la confirmación, después de salir del flujo (evita que la guarda redirija).
-      nav(`/orden/${order.id}`, { replace: true, state: { fresh: true } });
+      // Animación de «Pago aprobado» y después la confirmación. El carrito se vacía en la confirmación,
+      // después de salir del flujo (evita que la guarda redirija).
+      const redirectMs = reducedMotion() ? 900 : 2300;
+      setApproved({ amount: order.total, card: `${BRAND_LABEL[order.payment.brand]} •••• ${order.payment.last4}`, authorization, redirectMs });
+      setStatus('success');
+      haptic([12, 60, 24]);
+      setTimeout(() => nav(`/orden/${order.id}`, { replace: true, state: { fresh: true } }), redirectMs);
     } catch (e) {
       const err = e as ApiError;
       setStatus('error');
+      haptic([30, 40, 30]);
       if (err.code === 'declined') setPayError({ title: 'El banco rechazó el pago', body: `${err.message} No se realizó ningún cargo. Prueba con otra tarjeta.` });
       else if (err.code === 'network') setPayError({ title: 'Se perdió la conexión', body: `${err.message} No se realizó ningún cargo. Puedes reintentar con seguridad: no se cobrará dos veces.` });
       else setPayError({ title: 'No pudimos procesar el pago', body: err.message });
@@ -125,8 +152,9 @@ export default function StepPago() {
   };
 
   const processing = status === 'processing';
+  const locked = processing || status === 'success';
   useFlowAction({
-    label: processing ? 'Procesando pago…' : `Pagar ${money(totals.total)}`,
+    label: status === 'success' ? 'Pago aprobado' : processing ? 'Procesando pago…' : `Pagar ${money(totals.total)}`,
     loading: processing,
     disabled: promoInvalid,
     hint: promoInvalid ? 'Resuelve la promoción no válida para continuar.' : null,
@@ -148,36 +176,51 @@ export default function StepPago() {
         No se realizará ningún cargo real. Usa una tarjeta de prueba, por ejemplo <code className="font-mono text-fg">4242 4242 4242 4242</code>. <button type="button" onClick={() => openDemo(true)} className="font-semibold text-brand-300 underline">Ver tarjetas de prueba</button>. No captures datos de una tarjeta real.
       </Notice>
 
-      <fieldset disabled={processing} className="surface space-y-4 p-4 sm:p-5">
+      <fieldset disabled={locked} className="surface space-y-4 p-4 sm:p-5">
         <legend className="sr-only">Datos del comprador</legend>
         <h2 className="text-base font-bold">Tus datos</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {field('first', 'Nombre', <input id="f-first" className="field" autoComplete="given-name" value={first} onChange={(e) => setFirst(e.target.value)} onBlur={blur('first')} aria-invalid={!!show('first')} aria-describedby="err-first" />)}
           {field('last', 'Apellido', <input id="f-last" className="field" autoComplete="family-name" value={last} onChange={(e) => setLast(e.target.value)} onBlur={blur('last')} aria-invalid={!!show('last')} aria-describedby="err-last" />)}
         </div>
-        {field('email', 'Correo electrónico', <input id="f-email" className="field" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={blur('email')} aria-invalid={!!show('email')} aria-describedby="err-email" />,
+        {field('email', 'Correo electrónico', (
+          <div className="relative">
+            <input id="f-email" className={cn('field pr-10', show('email') && 'border-bad-400', !errors.email && 'border-ok-500/70')} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="nombre@correo.com" value={email}
+              onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))} onBlur={blur('email')} aria-invalid={!!show('email')} aria-describedby="err-email ok-email" />
+            {!errors.email && <span className="absolute top-1/2 right-3 -translate-y-1/2 text-ok-400 animate-pop" aria-hidden><Icon name="check" size={18} /></span>}
+            {!errors.email && <span id="ok-email" className="sr-only">Correo válido</span>}
+          </div>
+        ),
           <InfoTip label="¿Para qué usamos tu correo?">Para enviarte la confirmación y tu código de acceso. No lo usamos para publicidad sin tu permiso.</InfoTip>)}
         {suggestion && <p className="-mt-2 text-xs text-warn-400">¿Quisiste decir <button type="button" className="font-semibold underline" onClick={() => setEmail(suggestion)}>{suggestion}</button>?</p>}
         {!account && <p className="text-xs text-subtle">Compras como invitado. No necesitas cuenta.</p>}
       </fieldset>
 
-      <fieldset disabled={processing} className="surface space-y-4 p-4 sm:p-5">
+      <fieldset disabled={locked} className="surface space-y-4 p-4 sm:p-5">
         <legend className="sr-only">Método de pago</legend>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-bold">Tarjeta de crédito o débito</h2>
           <span className="flex items-center gap-1 text-xs text-subtle"><Icon name="lock" size={14} /> Datos protegidos</span>
         </div>
+        <CardPreview number={card} holder={holder} exp={exp} cvv={cvv} brand={brand} focus={focus} />
         {field('card', 'Número de tarjeta', (
           <div className="relative">
-            <input id="f-card" className="field pr-28 font-mono tracking-wider" inputMode="numeric" autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={card}
-              onChange={(e) => setCard(formatCardNumber(e.target.value))} onBlur={blur('card')} aria-invalid={!!show('card')} aria-describedby="err-card" />
-            {brand && brand !== 'desconocida' && <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md bg-ink-700 px-2 py-0.5 text-xs font-bold">{BRAND_LABEL[brand]}</span>}
+            <input id="f-card" className={cn('field pr-26 font-mono tracking-normal sm:tracking-wider', show('card') && 'border-bad-400', !errors.card && 'border-ok-500/70')} inputMode="numeric" autoComplete="cc-number" placeholder={brand === 'amex' ? '0000 000000 00000' : '0000 0000 0000 0000'} value={card}
+              maxLength={cardNeed + (brand === 'amex' ? 2 : 3)}
+              onChange={(e) => setCard(formatCardNumber(e.target.value))} onFocus={onFocus('card')} onBlur={blur('card')} aria-invalid={!!show('card')} aria-describedby="err-card card-count" />
+            {brand && brand !== 'desconocida' && <span key={brand} className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md bg-ink-700 px-2 py-0.5 text-xs font-bold animate-pop">{BRAND_LABEL[brand]}</span>}
           </div>
         ))}
-        {field('holder', 'Nombre en la tarjeta', <input id="f-holder" className="field uppercase" autoComplete="cc-name" value={holder} onChange={(e) => setHolder(e.target.value)} onBlur={blur('holder')} aria-invalid={!!show('holder')} aria-describedby="err-holder" />)}
+        <div className="-mt-2 flex items-center gap-2" id="card-count" aria-live="polite">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink-700" aria-hidden>
+            <div className={cn('h-full rounded-full transition-all duration-300', !errors.card ? 'bg-ok-400' : cardDigits >= cardNeed ? 'bg-bad-400' : 'bg-brand-400')} style={{ width: `${Math.min(100, (cardDigits / cardNeed) * 100)}%` }} />
+          </div>
+          <p className={cn('text-xs tabular-nums', !errors.card ? 'font-semibold text-ok-400' : 'text-subtle')}>{!errors.card ? '✓ Número completo' : `${cardDigits} de ${cardNeed} dígitos`}</p>
+        </div>
+        {field('holder', 'Nombre en la tarjeta', <input id="f-holder" className="field uppercase" autoComplete="cc-name" value={holder} onChange={(e) => setHolder(e.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]/g, ''))} onFocus={onFocus('holder')} onBlur={blur('holder')} aria-invalid={!!show('holder')} aria-describedby="err-holder" />)}
         <div className="grid grid-cols-2 gap-4">
-          {field('exp', 'Vencimiento', <input id="f-exp" className="field font-mono" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={exp} onChange={(e) => setExp(formatExpiry(e.target.value))} onBlur={blur('exp')} aria-invalid={!!show('exp')} aria-describedby="err-exp" />)}
-          {field('cvv', 'Código de seguridad', <input id="f-cvv" className="field font-mono" inputMode="numeric" autoComplete="cc-csc" placeholder={brand === 'amex' ? '0000' : '000'} maxLength={4} value={cvv} onChange={(e) => setCvv(digitsOnly(e.target.value))} onBlur={blur('cvv')} aria-invalid={!!show('cvv')} aria-describedby="err-cvv" />,
+          {field('exp', 'Vencimiento', <input id="f-exp" className="field font-mono" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={exp} onChange={(e) => setExp(formatExpiry(e.target.value))} onFocus={onFocus('exp')} onBlur={blur('exp')} aria-invalid={!!show('exp')} aria-describedby="err-exp" />)}
+          {field('cvv', 'Código de seguridad', <input id="f-cvv" className="field font-mono" inputMode="numeric" autoComplete="cc-csc" placeholder={brand === 'amex' ? '0000' : '000'} maxLength={brand === 'amex' ? 4 : 3} value={cvv} onChange={(e) => setCvv(digitsOnly(e.target.value).slice(0, brand === 'amex' ? 4 : 3))} onFocus={onFocus('cvv')} onBlur={blur('cvv')} aria-invalid={!!show('cvv')} aria-describedby="err-cvv" />,
             <InfoTip label="¿Dónde está el código de seguridad?" align="right">Son los 3 dígitos al reverso de tu tarjeta (4 al frente en American Express).</InfoTip>)}
         </div>
         <p className="text-xs text-subtle">En producción también estarían PayPal, Click to Pay y Aplazo. En esta demostración sólo se integra el pago con tarjeta de prueba.</p>
@@ -189,7 +232,7 @@ export default function StepPago() {
         </Notice>
       )}
       {payError && <Notice tone="bad" title={payError.title} action={<Button size="sm" icon="refresh" onClick={pay}>Reintentar pago</Button>}>{payError.body}</Notice>}
-      {submitted && firstError && <Notice tone="warn">Revisa los campos marcados en rojo para continuar.</Notice>}
+      {submitted && firstError && <Notice key={attempt} tone="warn" className="[animation:shake_0.4s_ease-in-out]">Revisa los campos marcados en rojo para continuar.</Notice>}
 
       <div className="surface flex items-center justify-between gap-3 p-4">
         <div>
@@ -197,19 +240,12 @@ export default function StepPago() {
           <p className="text-2xl font-extrabold tabular-nums">{money(totals.total)}</p>
           {totals.discounts.length > 0 && <p className="text-xs text-ok-400">Incluye {totals.discounts.map((d) => `${d.label} (−${money(d.amount)})`).join(', ')}</p>}
         </div>
-        <div className="hidden lg:block"><Button size="lg" loading={processing} disabled={promoInvalid} onClick={pay} icon="lock">{processing ? 'Procesando…' : `Pagar ${money(totals.total)}`}</Button></div>
+        <div className="hidden lg:block"><Button size="lg" loading={processing} disabled={promoInvalid || status === 'success'} onClick={pay} icon="lock">{status === 'success' ? 'Pago aprobado' : processing ? 'Procesando…' : `Pagar ${money(totals.total)}`}</Button></div>
       </div>
       <p className="text-xs text-subtle">Al pagar aceptas los términos de compra. Los boletos no son reembolsables salvo cancelación de la función. Tarjetas de prueba disponibles: {TEST_CARDS.map((t) => t.number).join(' · ')}.</p>
 
-      {processing && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/80 backdrop-blur-sm" role="alertdialog" aria-modal="true" aria-labelledby="proc-t">
-          <div className="surface mx-4 max-w-sm p-6 text-center animate-fade-up">
-            <span className={cn('mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-500/15 text-brand-300')}><svg className="animate-spin" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" /><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span>
-            <p id="proc-t" className="mt-4 text-lg font-bold">Procesando tu pago de prueba…</p>
-            <p className="mt-1 text-sm text-muted">No cierres ni recargues esta página. Sólo se procesará una vez.</p>
-          </div>
-        </div>
-      )}
+      {processing && <PaymentOverlay phase="processing" step={procStep} amount={totals.total} card="" redirectMs={0} />}
+      {status === 'success' && approved && <PaymentOverlay phase="success" step={3} amount={approved.amount} card={approved.card} authorization={approved.authorization} redirectMs={approved.redirectMs} />}
     </div>
   );
 }

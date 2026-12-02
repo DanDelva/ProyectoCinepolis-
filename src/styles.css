@@ -50,6 +50,11 @@
   @keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
   @keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
   @keyframes check { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+  @keyframes success-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes success-ring { 0% { transform: scale(0.8); opacity: 0.7; } 100% { transform: scale(2.1); opacity: 0; } }
+  @keyframes burst { 0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-84px) scale(0.4); opacity: 0; } }
+  @keyframes fill-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 }
 
 @layer base {
@@ -78,6 +83,12 @@
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; padding-left: max(var(--container-pad, 1rem), var(--sal)); padding-right: max(var(--container-pad, 1rem), var(--sar)); }
   @media (min-width: 40rem) { .container-page { --container-pad: 1.5rem; } }
   @media (min-width: 64rem) { .container-page { --container-pad: 2rem; } }
+  /* Vista previa de la tarjeta: giro 3D al capturar el código de seguridad. */
+  .card-3d { perspective: 1200px; }
+  .card-3d-inner { position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .card-3d-inner.is-flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .card-face-back { transform: rotateY(180deg); }
   .skeleton {
     background: linear-gradient(90deg, var(--color-ink-800) 0px, var(--color-ink-700) 160px, var(--color-ink-800) 320px);
     background-size: 800px 100%;

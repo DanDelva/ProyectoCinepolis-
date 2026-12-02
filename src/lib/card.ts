@@ -26,9 +26,29 @@ export function cardBrand(num: string): CardBrand {
   return 'desconocida';
 }
 
-/** "4242 4242 4242 4242" / Amex "3782 822463 10005" */
+/** Dígitos que necesita cada marca: American Express 15; Visa y Mastercard 16. */
+export function cardLength(brand: CardBrand): number {
+  return brand === 'amex' ? 15 : 16;
+}
+
+/** Mensaje preciso de lo que le falta al número de tarjeta, o null si es válido. */
+export function cardNumberError(num: string): string | null {
+  const d = digitsOnly(num);
+  if (!d) return 'Escribe el número de tarjeta.';
+  const brand = cardBrand(d);
+  if (brand === 'desconocida') return 'Sólo aceptamos Visa (empieza con 4), Mastercard (5) o American Express (3).';
+  const need = cardLength(brand);
+  if (d.length < need) {
+    const n = need - d.length;
+    return `${n === 1 ? 'Falta 1 dígito' : `Faltan ${n} dígitos`}: llevas ${d.length} de ${need}.`;
+  }
+  if (!luhn(d)) return 'El número no es válido. Revisa que lo hayas copiado bien.';
+  return null;
+}
+
+/** "4242 4242 4242 4242" / Amex "3782 822463 10005". No admite más dígitos de los que lleva la marca. */
 export function formatCardNumber(raw: string): string {
-  const d = digitsOnly(raw).slice(0, 19);
+  const d = digitsOnly(raw).slice(0, cardLength(cardBrand(raw)));
   if (cardBrand(d) === 'amex') return [d.slice(0, 4), d.slice(4, 10), d.slice(10, 15)].filter(Boolean).join(' ');
   return d.replace(/(\d{4})(?=\d)/g, '$1 ');
 }

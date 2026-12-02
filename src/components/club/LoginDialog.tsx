@@ -5,8 +5,8 @@ import { Notice } from '../ui/Misc';
 import { useAccount } from '../../store/account';
 import { toast } from '../../store/toasts';
 import { cn } from '../../lib/format';
+import { emailError } from '../../lib/email';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 /** Inicio de sesión OPCIONAL (nunca es barrera para comprar). Cuenta de demostración local. */
@@ -20,7 +20,7 @@ export function LoginDialog({ open, onClose, reason }: { open: boolean; onClose:
   const { signIn, register } = useAccount();
 
   const errors = {
-    email: !EMAIL_RE.test(email.trim()) ? 'Escribe un correo válido, por ejemplo nombre@correo.com.' : null,
+    email: emailError(email),
     password: password.length < 6 ? 'La contraseña debe tener al menos 6 caracteres.' : null,
     name: mode === 'register' && name.trim().length < 2 ? 'Escribe tu nombre.' : null,
     month: mode === 'register' && !month ? 'Elige tu mes de cumpleaños para recibir tu 2x1.' : null,

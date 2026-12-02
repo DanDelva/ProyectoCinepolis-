@@ -105,6 +105,35 @@ test.describe('Casos límite', () => {
     await expect(page.locator('a[href^="/orden/"]')).toHaveCount(1);
   });
 
+  test('pago: dígitos de la tarjeta, correo validado y animación de pago aprobado', async ({ page }) => {
+    await setup(page, { cinema: 'parque-puebla' });
+    await reachReview(page, 'mareas');
+    await cta(page, /Ir a pagar/).click();
+    // Correo: el mensaje dice exactamente qué falta.
+    const email = page.getByLabel('Correo electrónico', { exact: true });
+    await email.fill('ana.gmail.com');
+    await email.blur();
+    await expect(page.getByText('Falta la @, por ejemplo nombre@gmail.com.')).toBeVisible();
+    await email.fill('ana@gmial.com');
+    await expect(page.getByRole('button', { name: 'ana@gmail.com' })).toBeVisible();
+    await page.getByRole('button', { name: 'ana@gmail.com' }).click();
+    await expect(page.getByText('Correo válido')).toBeAttached();
+    // Tarjeta: contador de dígitos y límite según la marca.
+    const card = page.getByLabel('Número de tarjeta');
+    await card.fill('424242424242');
+    await expect(page.getByText('12 de 16 dígitos')).toBeVisible();
+    await card.blur();
+    await expect(page.getByText('Faltan 4 dígitos: llevas 12 de 16.')).toBeVisible();
+    await card.fill('42424242424242429999');
+    await expect(card).toHaveValue('4242 4242 4242 4242');
+    await expect(page.getByText('✓ Número completo')).toBeVisible();
+    await fillPayment(page);
+    await cta(page, /^Pagar/).click();
+    await expect(page.getByRole('alertdialog').getByText('¡Pago aprobado!')).toBeVisible();
+    await expect(page.getByRole('alertdialog').getByText(/Visa •••• 4242/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: '¡Listo! Tu compra está confirmada' })).toBeVisible({ timeout: 8000 });
+  });
+
   test('error de conexión con reintento', async ({ page }) => {
     await setup(page, { cinema: 'perisur', demo: { failNextRequest: true } });
     await page.goto('/horarios');
