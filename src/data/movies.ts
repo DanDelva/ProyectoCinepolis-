@@ -91,7 +91,7 @@ const SEEDS: MovieSeed[] = [
     id: 'trueno-rojo', title: 'Trueno Rojo', tagline: 'La carretera no perdona.',
     synopsis: 'Una piloto de carreras clandestinas en la frontera acepta un último trabajo para pagar la operación de su hermano. El camino entre Tijuana y Mexicali será más largo de lo que imagina.',
     genres: ['Acción', 'Aventura'], durationMin: 121, rating: 'B15', languages: ['ESP', 'SUB'], formats: ['2D', '4DX', 'SCREENX'],
-    status: 'now', releaseOffsetDays: -2, director: 'Joel Arredondo', cast: ['Carla Benítez', 'Sergio Valadez', 'Tadeo Ochoa'],
+    status: 'now', releaseOffsetDays: -2, director: 'Joel Arredondo', cast: ['Carla Benítez', 'Sergio Valadez', 'Tadeo Ochoa'], featured: true,
     art: { from: '#1c0a00', to: '#f97316', accent: '#fef3c7', motif: 'grid' },
   },
   {
@@ -112,7 +112,7 @@ const SEEDS: MovieSeed[] = [
     id: 'pixel-y-chispa', title: 'Píxel y Chispa', tagline: 'Dos robots, un videojuego, cero reglas.',
     synopsis: 'Dos personajes de un videojuego olvidado escapan de su consola y recorren internet para salvar su mundo antes de que lo borren. Aventura animada llena de humor.',
     genres: ['Animación', 'Aventura', 'Comedia'], durationMin: 98, rating: 'AA', languages: ['ESP', 'SUB'], formats: ['2D', '3D', '4DX', 'SCREENX'],
-    status: 'now', releaseOffsetDays: -6, director: 'Elías Fonseca', cast: ['Voces de Paola Rangel', 'Diego Mireles', 'Iker Soto'],
+    status: 'now', releaseOffsetDays: -6, director: 'Elías Fonseca', cast: ['Voces de Paola Rangel', 'Diego Mireles', 'Iker Soto'], featured: true,
     art: { from: '#0c0a3e', to: '#a3e635', accent: '#f0abfc', motif: 'grid' },
   },
   {

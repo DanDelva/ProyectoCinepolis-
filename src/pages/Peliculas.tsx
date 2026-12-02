@@ -16,7 +16,7 @@ export default function Peliculas() {
 
       <section className="mt-8" aria-labelledby="dest">
         <h2 id="dest" className="text-xl font-bold">Destacadas</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">{featured.map((m) => <li key={m.id}><MovieCard movie={m} /></li>)}</ul>
+        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">{featured.map((m) => <li key={m.id}><MovieCard movie={m} /></li>)}</ul>
       </section>
       <section className="mt-12" aria-labelledby="prox">
         <div className="flex items-end justify-between"><h2 id="prox" className="text-xl font-bold">Próximamente</h2><Link to="/cartelera?tipo=soon" className="text-sm font-semibold text-brand-300 hover:underline">Ver en cartelera</Link></div>
