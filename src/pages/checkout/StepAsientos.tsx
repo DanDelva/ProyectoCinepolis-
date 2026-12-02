@@ -13,7 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { ErrorState, Notice, Skeleton } from '../../components/ui/Misc';
 import { Icon } from '../../components/ui/Icon';
-import { plural } from '../../lib/format';
+import { faltan, plural } from '../../lib/format';
 import { nowMs } from '../../lib/clock';
 import { toast } from '../../store/toasts';
 import type { Seat } from '../../domain/types';
@@ -93,7 +93,7 @@ export default function StepAsientos() {
     label: busy ? 'Apartando asientos…' : holdValid ? 'Continuar a alimentos' : 'Confirmar asientos',
     disabled: missing !== 0 || !map.data,
     loading: busy,
-    hint: missing > 0 ? `Falta ${plural(missing, 'asiento')} por elegir.` : missing < 0 ? `Elegiste más asientos que boletos.` : null,
+    hint: missing > 0 ? `${faltan(missing, 'asiento')} por elegir.` : missing < 0 ? `Elegiste más asientos que boletos.` : null,
     onClick: confirm,
   });
 
@@ -103,7 +103,7 @@ export default function StepAsientos() {
         <div>
           <h1 id="h-as" className="text-2xl font-extrabold tracking-tight">Elige {need === 1 ? 'tu asiento' : `tus ${need} asientos`}</h1>
           <p className="mt-1 text-sm text-muted" aria-live="polite">
-            {missing > 0 ? <>Llevas {c.seats.length} de {need}. <strong className="text-warn-400">Falta {plural(missing, 'asiento')}.</strong></> : <span className="text-ok-400">¡Listo! Elegiste {plural(need, 'asiento')}.</span>}
+            {missing > 0 ? <>Llevas {c.seats.length} de {need}. <strong className="text-warn-400">{faltan(missing, 'asiento')}.</strong></> : <span className="text-ok-400">¡Listo! Elegiste {plural(need, 'asiento')}.</span>}
           </p>
         </div>
         <Button variant="secondary" size="sm" icon="sparkles" onClick={pickBest} disabled={!map.data}>{need > 1 ? 'Mejores asientos juntos' : 'Mejor asiento disponible'}</Button>

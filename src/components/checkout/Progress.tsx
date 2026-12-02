@@ -10,7 +10,7 @@ export function Progress({ current, reachable }: { current: StepId; reachable: S
   const ri = stepIndex(reachable);
   return (
     <>
-      <nav aria-label="Progreso de la compra" className="hidden md:block">
+      <nav aria-label="Progreso de la compra" className="hidden xl:block">
         <ol className="flex items-center gap-1">
           {STEPS.map((s, i) => {
             const done = i < ci || (i < ri && i !== ci);
@@ -39,7 +39,7 @@ export function Progress({ current, reachable }: { current: StepId; reachable: S
           })}
         </ol>
       </nav>
-      <div className="md:hidden" aria-label="Progreso de la compra">
+      <div className="xl:hidden" aria-label="Progreso de la compra">
         <p className="text-xs font-semibold text-muted">Paso {ci + 1} de {STEPS.length} · <span className="text-white">{STEPS[ci].label}</span>{ci + 1 < STEPS.length && <span className="text-subtle"> · Sigue: {STEPS[ci + 1].label}</span>}</p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-800" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={ci + 1} aria-label={`Paso ${ci + 1} de ${STEPS.length}`}>
           <div className="h-full rounded-full bg-brand-500 transition-[width] duration-500" style={{ width: `${((ci + 1) / STEPS.length) * 100}%` }} />

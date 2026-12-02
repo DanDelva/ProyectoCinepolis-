@@ -28,7 +28,7 @@ npm install
 npm run dev          # http://localhost:5173
 npm run build && npm run preview   # versión de producción en http://localhost:4173
 npm test             # 33 pruebas unitarias (Vitest)
-npm run test:e2e     # 29 pruebas E2E (Playwright, escritorio + iPhone 13)
+npm run test:e2e     # 33 pruebas E2E (Playwright, escritorio + iPhone 13)
 ```
 
 Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mastercard, aprobada) y `4000 0000 0000 0002` (rechazada). Códigos: `CINEPASS-1001` y `FOLIO-2026-A`. Todo esto aparece también en **Herramientas de prueba**, el enlace de la franja superior.
@@ -52,6 +52,14 @@ Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mas
 | **H‑03** Elegir otro cine borra la orden y acumula cines | Sólo hay un cine activo. Cambiar de cine nunca borra la compra en curso; un aviso lo confirma y el botón «Retomar» permanece. Empezar otra compra pide confirmación y explica qué se libera. | `CinemaPicker`, `CheckoutLayout` |
 | **H‑04** «ORIGINAL», «Aplicar seleccion», «12:00 AM» | Los textos siguen un mismo estilo y la hora usa el formato RAE «8:50 p. m.». Hay un componente `Button` por función. | `components/ui/*` |
 | **H‑05** Banner publicitario fijo tapa contenido | Sin publicidad superpuesta. El aviso de demostración es una franja discreta que no flota sobre el contenido. | `Chrome.tsx` |
+
+## Comprar con cuenta o sin cuenta
+
+- **Invitado por defecto:** el pago muestra «Como invitado» ya elegido (sólo nombre y correo) y, al lado, «Con mi cuenta Club», que dice cuántos puntos sumaría la compra. Iniciar sesión nunca es obligatorio.
+- **Con cuenta:** al iniciar sesión, incluso a mitad del pago, los datos se llenan solos y se muestran en una tarjeta («Compras como Ana López · Sumarás 19 puntos») con «Cambiar datos» y «Comprar como invitado».
+- **Recordar mis datos:** el invitado puede guardar nombre y correo en su dispositivo para la siguiente compra (nunca la tarjeta) y borrarlos con un toque. El titular de la tarjeta se propone con el nombre del comprador.
+- **Crear cuenta después de comprar:** en la confirmación, un invitado crea su cuenta con sólo una contraseña y su mes de cumpleaños, y **suma los puntos de esa misma compra** (en el sitio oficial se pierden).
+- **Encontrar una compra sin cuenta:** «Mis boletos» busca una compra con el número de orden y el correo.
 
 ## Heurísticas de Nielsen (checklist)
 
@@ -80,7 +88,7 @@ Tarjetas de prueba: `4242 4242 4242 4242` (aprobada), `5555 5555 5555 4444` (Mas
 
 ## Diseño móvil sin desbordamiento
 
-Una auditoría automática recorre todas las pantallas, diálogos y pasos de compra en 320, 360, 390 y 414 px. Detecta scroll horizontal y cualquier elemento que salga del viewport fuera de un contenedor con scroll propio. El resultado actual es cero desbordamientos.
+Una auditoría automática recorre todas las pantallas, diálogos y pasos de compra en 320, 360, 390 y 414 px. La prueba E2E «tableta» revisa además 768, 810 y 1024 px. En tableta, el indicador de pasos usa la versión compacta y el menú principal pasa «Películas» y «Promociones» a «Más» hasta que hay espacio. Detecta scroll horizontal y cualquier elemento que salga del viewport fuera de un contenedor con scroll propio. El resultado actual es cero desbordamientos.
 
 ## Arquitectura
 

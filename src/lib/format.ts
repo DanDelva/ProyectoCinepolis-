@@ -13,6 +13,11 @@ export function plural(n: number, singular: string, pluralForm?: string): string
   return `${n} ${n === 1 ? singular : p}`;
 }
 
+/** faltan(1, 'asiento') → "Falta 1 asiento"; faltan(5, 'asiento') → "Faltan 5 asientos" (el verbo concuerda). */
+export function faltan(n: number, singular: string, pluralForm?: string): string {
+  return `${n === 1 ? 'Falta' : 'Faltan'} ${plural(n, singular, pluralForm)}`;
+}
+
 /** Normaliza para búsquedas: sin acentos, minúsculas. "Angelópolis" ≈ "angelopolis". */
 export function normalize(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

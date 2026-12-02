@@ -12,6 +12,7 @@ import { Icon } from '../components/ui/Icon';
 import { toast } from '../store/toasts';
 import { money } from '../lib/format';
 import { friendlyDate, time12 } from '../lib/dates';
+import { SaveToAccount } from '../components/club/SaveToAccount';
 
 function CheckMark() {
   return (
@@ -63,6 +64,8 @@ export default function Confirmacion() {
         <Button variant="secondary" icon="share" onClick={share}>Compartir</Button>
         <a href={mapsUrl(order.cinema.name, order.cinema.address, order.cinema.city)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-ink-800 px-4 text-[0.95rem] font-semibold hover:bg-ink-700"><Icon name="pin" size={18} /> Cómo llegar</a>
       </div>
+
+      <SaveToAccount order={order} />
 
       <section className="no-print surface mt-6 p-5" aria-label="Desglose del pago">
         <dl className="space-y-1.5 text-sm">

@@ -28,6 +28,7 @@ interface OrdersState {
   orders: DemoOrder[];
   add: (o: DemoOrder) => void;
   byKey: (key: string) => DemoOrder | undefined;
+  update: (id: string, patch: Partial<DemoOrder>) => void;
 }
 
 export const useOrders = create<OrdersState>()(
@@ -36,6 +37,7 @@ export const useOrders = create<OrdersState>()(
       orders: [],
       add: (o) => set((s) => ({ orders: [o, ...s.orders.filter((x) => x.id !== o.id)].slice(0, 30) })),
       byKey: (key) => get().orders.find((o) => o.idempotencyKey === key),
+      update: (id, patch) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) })),
     }),
     { name: 'cx-orders' },
   ),

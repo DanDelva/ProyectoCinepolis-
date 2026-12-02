@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addTickets, cta, fillPayment, noHorizontalScroll, pickFirstShowtime, setup } from './helpers';
+import { addTickets, cta, fillPayment, noHorizontalScroll, pickFirstShowtime, reachReview, setup } from './helpers';
 
 test.describe('Recorridos de usuario', () => {
   test('Usuario 1 · compra individual desde la página principal', async ({ page }) => {
@@ -126,6 +126,69 @@ test.describe('Recorridos de usuario', () => {
     await page.goto('/comprar/pago');
     await expect(page).toHaveURL(/\/comprar\/boletos/);
     await expect(page.getByText('Primero elige cuántos boletos necesitas.')).toBeVisible();
+  });
+});
+
+test.describe('Con cuenta o sin cuenta', () => {
+  test('invitado: recuerda sus datos, crea cuenta después y recupera su compra', async ({ page }) => {
+    await setup(page, { cinema: 'perisur' });
+    await reachReview(page, 'mareas');
+    await cta(page, /Ir a pagar/).click();
+    await expect(page.getByText('Como invitado')).toBeVisible();
+    await fillPayment(page);
+    await page.getByLabel(/Recordar mi nombre y correo/).check();
+    await cta(page, /^Pagar/).click();
+    await expect(page.getByRole('heading', { name: '¡Listo! Tu compra está confirmada' })).toBeVisible({ timeout: 8000 });
+    const orderId = page.url().split('/orden/')[1];
+    // Crear cuenta en un paso con los datos de la compra y sumar sus puntos.
+    await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
+    await page.getByLabel('Crea una contraseña').fill('secreta1');
+    await page.getByLabel('Mes de cumpleaños').selectOption('5');
+    await page.getByRole('button', { name: /Crear cuenta y sumar \d+ puntos/ }).click();
+    await expect(page.getByText(/Sumaste \d+ puntos Club Cinépolis/)).toBeVisible();
+    // Recuperar la compra con número de orden y correo.
+    await page.goto('/mis-boletos');
+    await page.getByLabel('Número de orden').fill('CX-NOEXISTE');
+    await page.getByLabel('Correo', { exact: true }).fill('ana@correo.mx');
+    await page.getByRole('button', { name: 'Buscar compra' }).click();
+    await expect(page.getByText(/No encontramos una compra/)).toBeVisible();
+    await page.getByLabel('Número de orden').fill(orderId.toLowerCase());
+    await page.getByRole('button', { name: 'Buscar compra' }).click();
+    await expect(page).toHaveURL(new RegExp(orderId));
+  });
+
+  test('los datos recordados se llenan solos en la siguiente compra', async ({ page }) => {
+    await setup(page, { cinema: 'perisur' });
+    await page.addInitScript(() => localStorage.setItem('cx-buyer', JSON.stringify({ state: { saved: { first: 'Luis', last: 'Pérez', email: 'luis@correo.mx' } }, version: 0 })));
+    await reachReview(page, 'mareas');
+    await cta(page, /Ir a pagar/).click();
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Luis');
+    await expect(page.getByLabel('Correo electrónico', { exact: true })).toHaveValue('luis@correo.mx');
+    await expect(page.getByText('Usamos los datos que guardaste en este dispositivo.')).toBeVisible();
+    // El titular de la tarjeta se propone con el nombre del comprador.
+    await page.getByLabel('Nombre en la tarjeta').focus();
+    await expect(page.getByLabel('Nombre en la tarjeta')).toHaveValue('LUIS PÉREZ');
+  });
+
+  test('con cuenta: iniciar sesión en el pago llena los datos y muestra los puntos', async ({ page }) => {
+    await setup(page, { cinema: 'perisur' });
+    await reachReview(page, 'mareas');
+    await cta(page, /Ir a pagar/).click();
+    await page.getByRole('button', { name: /Con mi cuenta Club/ }).click();
+    const dlg = page.getByRole('dialog', { name: /Inicia sesión/ });
+    await dlg.getByLabel('Correo electrónico').fill('ana.lopez@correo.mx');
+    await dlg.getByLabel('Contraseña').fill('secreta1');
+    await dlg.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
+    await expect(page.getByText('Compras como Ana Lopez')).toBeVisible();
+    await expect(page.getByText(/Sumarás \d+ puntos/)).toBeVisible();
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveCount(0);
+    await page.getByLabel('Número de tarjeta').fill('4242424242424242');
+    await page.getByLabel('Nombre en la tarjeta').fill('ANA LOPEZ');
+    await page.getByLabel('Vencimiento').fill('1230');
+    await page.getByLabel('Código de seguridad', { exact: true }).fill('123');
+    await cta(page, /^Pagar/).click();
+    await expect(page.getByText(/Sumaste \d+ puntos Club Cinépolis/)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole('button', { name: 'Crear mi cuenta' })).toHaveCount(0);
   });
 });
 

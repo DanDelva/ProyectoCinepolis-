@@ -166,4 +166,22 @@ test.describe('Casos límite', () => {
       await noHorizontalScroll(page);
     }
   });
+
+  test('tableta (768, 810 y 1024 px): sin desbordamiento en el sitio ni en la compra', async ({ page }, info) => {
+    test.skip(info.project.name !== 'escritorio', 'Se valida con anchos de tableta en un solo proyecto');
+    await setup(page, { cinema: 'perisur' });
+    for (const width of [768, 810, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/', '/cartelera', '/horarios', '/mis-boletos']) {
+        await page.goto(path);
+        await page.waitForTimeout(300);
+        await noHorizontalScroll(page);
+      }
+      await reachReview(page, 'mareas');
+      await noHorizontalScroll(page);
+      await cta(page, /Ir a pagar/).click();
+      await page.waitForURL(/pago/);
+      await noHorizontalScroll(page);
+    }
+  });
 });

@@ -5,7 +5,7 @@ import { Poster } from '../movies/Poster';
 import { RatingBadge } from '../movies/Badges';
 import { FORMATS, LANGUAGES, ROOM_TYPES } from '../../data/glossary';
 import { friendlyDate, mmss, time12 } from '../../lib/dates';
-import { money, plural, cn } from '../../lib/format';
+import { money, faltan, cn } from '../../lib/format';
 import { Icon } from '../ui/Icon';
 import { InfoTip } from '../ui/Misc';
 import { SERVICE_FEE_PER_TICKET } from '../../domain/pricing';
@@ -94,7 +94,7 @@ export function CartSummary({ step, compact }: { step: StepId; compact?: boolean
               </li>
             ))}
           </ul>
-          {c.seats.length < totals.ticketCount && <p className="mt-1 text-xs text-warn-400">Falta {plural(totals.ticketCount - c.seats.length, 'asiento')} por elegir.</p>}
+          {c.seats.length < totals.ticketCount && <p className="mt-1 text-xs text-warn-400">{faltan(totals.ticketCount - c.seats.length, 'asiento')} por elegir.</p>}
         </div>
       )}
 

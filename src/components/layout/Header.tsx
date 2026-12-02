@@ -16,11 +16,13 @@ import { InstallButton } from '../pwa/Pwa';
 export const NAV = [
   { to: '/cartelera', label: 'Cartelera', icon: 'film' },
   { to: '/horarios', label: 'Horarios', icon: 'clock' },
-  { to: '/peliculas', label: 'Películas', icon: 'star' },
+  { to: '/peliculas', label: 'Películas', icon: 'star', wide: true },
   { to: '/alimentos', label: 'Alimentos', icon: 'popcorn' },
   { to: '/club', label: 'Club Cinépolis', icon: 'sparkles' },
-  { to: '/promociones', label: 'Promociones', icon: 'tag' },
+  { to: '/promociones', label: 'Promociones', icon: 'tag', wide: true },
 ] as const;
+/** Entradas que sólo caben en la barra en pantallas anchas (xl); entre lg y xl pasan al menú «Más». */
+const isWide = (i: (typeof NAV)[number]) => 'wide' in i && i.wide;
 export const MORE = [
   { to: '/especiales', label: 'Especiales', icon: 'globe' },
   { to: '/coleccionables', label: 'Coleccionables', icon: 'gift' },
@@ -48,8 +50,8 @@ function MoreMenu() {
       </button>
       {open && (
         <ul className="absolute right-0 z-50 mt-1 w-52 animate-fade-in rounded-2xl border border-line bg-ink-850 p-1.5 shadow-[var(--shadow-pop)]">
-          {MORE.map((i) => (
-            <li key={i.to}>
+          {[...NAV.filter(isWide), ...MORE].map((i) => (
+            <li key={i.to} className={cn(NAV.some((n) => n.to === i.to) && 'xl:hidden')}>
               <NavLink to={i.to} className={({ isActive }) => cn('flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold', isActive ? 'bg-brand-500/15 text-brand-300' : 'text-muted hover:bg-ink-800 hover:text-white')}>
                 <Icon name={i.icon} size={18} /> {i.label}
               </NavLink>
@@ -90,17 +92,17 @@ export function Header() {
         <IconButton icon="menu" label="Abrir menú" className="-ml-2 lg:hidden" onClick={() => setMenu(true)} />
         <Link to="/" aria-label="Cinépolis, ir al inicio" className="mr-1 shrink-0 rounded-lg"><Logo /></Link>
 
-        <nav aria-label="Principal" className="hidden flex-1 items-center gap-0.5 lg:flex">
+        <nav aria-label="Principal" className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
           {NAV.map((i) => (
-            <NavLink key={i.to} to={i.to} className={({ isActive }) => cn('rounded-lg px-3 py-2 text-sm font-semibold transition-colors', isActive ? 'bg-ink-800 text-white' : 'text-muted hover:text-white')}>
+            <NavLink key={i.to} to={i.to} className={({ isActive }) => cn('rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors', isWide(i) && 'hidden xl:block', isActive ? 'bg-ink-800 text-white' : 'text-muted hover:text-white')}>
               {i.label}
             </NavLink>
           ))}
           <MoreMenu />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => openCinemaPicker()} className="hidden max-w-48 items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm text-muted hover:bg-ink-800 hover:text-white sm:flex" title="Cambiar cine">
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
+          <button type="button" onClick={() => openCinemaPicker()} className="hidden max-w-40 min-w-0 items-center gap-1.5 xl:max-w-48 rounded-xl px-2.5 py-2 text-sm text-muted hover:bg-ink-800 hover:text-white sm:flex" title="Cambiar cine">
             <Icon name="pin" size={18} className="shrink-0 text-brand-300" />
             <span className="truncate font-semibold">{cinema ? cinema.name : 'Elige tu cine'}</span>
           </button>

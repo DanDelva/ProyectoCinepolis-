@@ -109,6 +109,11 @@ export function computeTotals(input: OrderInput): OrderTotals {
     discountTotal,
     total,
     promoEvaluations,
-    pointsToEarn: input.account ? Math.floor(total * 0.1) : 0,
+    pointsToEarn: input.account ? pointsFor(total) : 0,
   };
+}
+
+/** Puntos Club Cinépolis que genera una compra (10 % del total). Se usa también para mostrar a los invitados lo que ganarían. */
+export function pointsFor(total: number): number {
+  return Math.floor(total * 0.1);
 }
